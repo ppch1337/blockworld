@@ -473,7 +473,7 @@ function openProfileHatOffsale(item){selectedCatalogItem=null;document.getElemen
 const catalogItems = [
  {id:'neon-crown',name:'Neon Dream Top Hat',description:'A bright neon top hat accessory for standing out in every world.',price:349,originalPrice:500,type:'hat',look:'crown',onSale:true},
  {id:'og',name:'og',description:'belongs to the og players of BlockWorld.',price:650,type:'trophy',look:'trophy'},
- {id:'pumpkin',name:'Jack-O-Lantern',description:'Happy Halloween 2026! Available until November 1, 2026. Stay tuned for more seasonal hats! :D',price:100,type:'hat',look:'pumpkin',onSale:true}
+ {id:'pumpkin',name:'Jack-O-Lantern',description:'Happy Halloween 2026! Available until November 1, 2026. Stay tuned for more seasonal hats! :D',price:100,type:'hat',look:'pumpkin',onSale:false}
 ];
 let catalogOwned = new Set();
 let selectedCatalogItem = null;
@@ -487,7 +487,7 @@ function catalogAvatarMarkup(item){
 document.addEventListener('click',function(e){const card=e.target.closest('#catalogGrid [data-catalog-item]');if(card){e.preventDefault();openCatalogItem(card.getAttribute('data-catalog-item'));}});
 function renderCatalog(){
  const grid=document.getElementById('catalogGrid'); if(!grid)return;
- grid.innerHTML=catalogItems.map(item=>'<button type="button" class="catalog-card" data-catalog-item="'+item.id+'" aria-label="View '+escapeText(item.name)+' details"><div class="catalog-art">'+(item.onSale?'<span class="sale-tag">SALE</span>':'')+catalogAvatarMarkup(item)+'</div><div class="catalog-card-copy"><strong>'+escapeText(item.name)+'</strong><p>'+escapeText(item.description)+'</p><div class="catalog-price"><span><span class="price-now">'+item.price+' coins</span>'+(item.originalPrice?'<span class="price-old">'+item.originalPrice+' coins</span>':'')+'</span><span class="coin-small">'+(catalogOwned.has(item.id)?'OWNED':'VIEW ITEM ↗')+'</span></div></div></button>').join('');
+ grid.innerHTML=catalogItems.filter(item=>item.onSale!==false).map(item=>'<button type="button" class="catalog-card" data-catalog-item="'+item.id+'" aria-label="View '+escapeText(item.name)+' details"><div class="catalog-art">'+(item.onSale?'<span class="sale-tag">SALE</span>':'')+catalogAvatarMarkup(item)+'</div><div class="catalog-card-copy"><strong>'+escapeText(item.name)+'</strong><p>'+escapeText(item.description)+'</p><div class="catalog-price"><span><span class="price-now">'+item.price+' coins</span>'+(item.originalPrice?'<span class="price-old">'+item.originalPrice+' coins</span>':'')+'</span><span class="coin-small">'+(catalogOwned.has(item.id)?'OWNED':'VIEW ITEM ↗')+'</span></div></div></button>').join('');
 }
 async function fetchCatalogOwnership(){
  if(!currentUser){catalogOwned=new Set();return}
