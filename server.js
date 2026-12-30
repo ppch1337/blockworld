@@ -388,7 +388,7 @@ app.post('/api/catalog/purchase', async (req, res) => {
   if (!pool) return res.status(503).json({ error: 'Catalog purchases require the connected PostgreSQL database.' });
   const itemId = req.body && req.body.itemId;
   const item = CATALOG_ITEMS[itemId];
-  if (!item || itemId === 'pumpkin') return res.status(400).json({ error: 'That item is not available for purchase.' });
+  if (!item) return res.status(400).json({ error: 'That item is not available.' });
   const client = await pool.connect();
   try {
     await client.query('BEGIN');

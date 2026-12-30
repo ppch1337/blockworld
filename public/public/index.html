@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BlockWorld — Play, Create, Explore</title>
+<style>
+:root{--bg:#f4f6fb;--ink:#202437;--muted:#72788c;--blue:#335cff;--blue2:#2447df;--line:#e4e8f1;--card:#fff;--green:#1b9c69;--shadow:0 12px 35px #26345a12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer;border:0}.app{min-height:100vh}.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:26px;padding:0 clamp(16px,4vw,58px);position:sticky;top:0;z-index:10}.brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:900;letter-spacing:-.8px;white-space:nowrap}.bw-brand-logo{width:100%;height:100%;display:block;overflow:visible}.brandmark{height:36px;width:36px;border-radius:10px;background:linear-gradient(135deg,#fff 0%,#fff 38%,#ffcf4a 39%,#ffcf4a 53%,#ff5da8 54%,#ff5da8 68%,#7cf5e8 69%);display:grid;place-items:center;color:#6b35d5;border:2px solid #252044;box-shadow:2px 3px 0 #252044,4px 5px 0 #ffcf4a;font-family:Impact,"Arial Black",sans-serif;font-style:italic;font-weight:1000;font-size:25px;line-height:1;text-shadow:2px 2px 0 #ff5da8;transform:rotate(-8deg) skew(-5deg)}.nav{display:flex;gap:8px;align-items:center}.nav button{background:transparent;color:var(--muted);padding:10px 13px;border-radius:10px;font-weight:700}.nav button.active,.nav button:hover{background:#eef1ff;color:var(--blue)}.top-actions{margin-left:auto;display:flex;gap:10px;align-items:center}.btn{border-radius:11px;padding:11px 17px;font-weight:800;transition:.15s transform,.15s background}.btn:active{transform:scale(.98)}.btn.primary{background:var(--blue);color:#fff;box-shadow:0 5px 12px #335cff2c}.btn.primary:hover{background:var(--blue2)}.btn.light{background:#eef1ff;color:var(--blue)}.btn.outline{background:#fff;border:1px solid var(--line);color:var(--ink)}.header-coin-counter{display:flex;align-items:center;gap:7px;padding:6px 11px 6px 7px;border:1px solid #f3c64b;border-radius:999px;background:linear-gradient(180deg,#fff8d9,#ffedac);color:#754000;font-size:14px;font-weight:900;box-shadow:0 3px 10px #d79b2730;white-space:nowrap}.bw-coin-icon{width:28px;height:28px;flex:0 0 28px;filter:drop-shadow(0 1px 1px #25204466)}
+.user-chip{font-size:13px;color:var(--muted);font-weight:700;display:none}.container{max-width:1200px;margin:auto;padding:30px clamp(16px,4vw,36px) 60px}.hero{border-radius:26px;padding:clamp(28px,5vw,56px);background:linear-gradient(120deg,#172c73 0%,#335cff 62%,#8aa5ff 100%);color:white;display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:28px;overflow:hidden;position:relative;min-height:300px}.hero:after{content:"";position:absolute;width:320px;height:320px;border:45px solid #ffffff13;border-radius:60px;right:3%;top:-65px;transform:rotate(25deg)}.eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:900;color:#dce4ff}.hero h1{font-size:clamp(34px,5vw,56px);line-height:1.02;letter-spacing:-2px;margin:14px 0}.hero p{max-width:480px;line-height:1.65;color:#e0e7ff;margin:0 0 24px}.hero-art{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;min-height:210px}.floating-block{position:absolute;width:94px;height:94px;border-radius:22px;transform:rotate(-13deg);box-shadow:inset -12px -14px #00000014,0 25px 35px #101d5533}.floating-block.one{background:#ffcc58;left:8%;top:14%;transform:rotate(-14deg)}.floating-block.two{background:#ff7b84;right:9%;top:2%;transform:rotate(15deg);width:76px;height:76px}.floating-block.three{background:#56d8ae;right:18%;bottom:0;transform:rotate(-8deg);width:62px;height:62px}.toy{position:relative;width:110px;height:155px;filter:drop-shadow(0 18px 16px #13215c44);z-index:2}.toy-head{position:absolute;left:14px;top:0;width:82px;height:76px;background:#ffd19b;border:5px solid #182454;border-radius:13px;box-shadow:inset -8px -6px #e8a96f}.toy-hair{position:absolute;left:11px;top:-7px;width:88px;height:29px;background:#4c2d20;border:5px solid #182454;border-radius:13px 13px 5px 5px;z-index:2}.toy-eye{position:absolute;top:31px;width:8px;height:11px;background:#182454;border-radius:3px;z-index:3}.toy-eye.left{left:33px}.toy-eye.right{right:33px}.toy-smile{position:absolute;left:39px;top:52px;width:27px;height:9px;border-bottom:4px solid #b65b54;border-radius:0 0 12px 12px;z-index:3}.toy-body{position:absolute;left:7px;top:81px;width:96px;height:55px;background:#6d7dff;border:5px solid #182454;border-radius:9px;box-shadow:inset -9px -8px #4352bd}.toy-leg{position:absolute;top:131px;width:39px;height:28px;background:#293b77;border:5px solid #182454;border-radius:5px 5px 8px 8px}.toy-leg.left{left:15px}.toy-leg.right{right:15px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:32px 0 16px}.section-head h2{margin:0;font-size:23px;letter-spacing:-.7px}.section-head p{margin:5px 0 0;color:var(--muted);font-size:14px}.text-link{background:transparent;color:var(--blue);font-weight:800}.game-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}.game-card,.panel,.auth-card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}.game-cover{height:148px;display:grid;place-items:center;position:relative;overflow:hidden}.game-cover:before,.game-cover:after{content:"";position:absolute;border-radius:24px;transform:rotate(30deg);background:#ffffff25}.game-cover:before{height:140px;width:140px;right:-24px;top:-36px}.game-cover:after{height:90px;width:90px;left:-12px;bottom:-34px}.cover-1{background:linear-gradient(135deg,#73e0bb,#2a9f9b)}.cover-2{background:linear-gradient(135deg,#ffc86a,#ff865c)}.cover-3{background:linear-gradient(135deg,#b7a3ff,#6856dd)}.cover-4{background:linear-gradient(135deg,#8bd5ff,#4577d9)}.cover-icon{font-size:58px;filter:drop-shadow(0 8px 8px #0002);z-index:1}.game-info{padding:14px}.game-info h3{font-size:15px;margin:0 0 7px}.game-info p{font-size:12px;color:var(--muted);margin:0 0 13px}.game-meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}.online{color:var(--green);font-weight:800}.pill{background:#f0f2f8;border-radius:99px;padding:5px 8px;font-size:11px;font-weight:800;color:#6c7286}.feature-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}.feature{padding:23px;display:flex;gap:17px;align-items:center}.feature-icon{height:56px;width:56px;border-radius:16px;background:#eef1ff;display:grid;place-items:center;font-size:28px;flex-shrink:0}.feature h3{margin:0 0 6px;font-size:17px}.feature p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}.page{display:none}.page.active{display:block}.page-title{margin:0 0 7px;font-size:32px;letter-spacing:-1px}.page-subtitle{margin:0 0 26px;color:var(--muted)}.studio-layout{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}.panel{padding:24px}.avatar-stage{min-height:410px;border-radius:18px;background:radial-gradient(circle at 50% 40%,#fff 0,#edf1ff 65%,#e1e7ff 100%);display:grid;place-items:center;position:relative;overflow:hidden}.stage-grid{position:absolute;inset:0;background-image:linear-gradient(#7b8ed412 1px,transparent 1px),linear-gradient(90deg,#7b8ed412 1px,transparent 1px);background-size:26px 26px;mask-image:linear-gradient(transparent,#000)}.avatar{position:relative;z-index:1;width:154px;height:278px}.avatar-head{position:absolute;top:0;left:27px;width:100px;height:96px;background:#ffd83d;border:5px solid #282e49;border-radius:13px;box-shadow:inset -10px -8px #dfaa7d}.avatar-face{position:absolute;inset:0}.avatar-eyes{position:absolute;top:35px;left:22px;display:flex;gap:27px}.avatar-eyes i{display:block;width:9px;height:13px;background:#25283a;border-radius:3px}.avatar-mouth{position:absolute;left:38px;top:61px;width:24px;height:8px;border-bottom:4px solid #a65d59;border-radius:0 0 10px 10px}.profile-avatar{position:relative;width:58px;height:58px;flex:0 0 58px;border-radius:15px;background:#e9edff;overflow:hidden;border:1px solid #dbe2ff}.profile-avatar-head{position:absolute;left:12px;top:19px;width:34px;height:32px;background:#ffd83d;border:2px solid #282e49;border-radius:5px;box-shadow:inset -4px -3px #dfaa7d}.profile-avatar-eyes{position:absolute;left:7px;top:10px;display:flex;gap:9px}.profile-avatar-eyes i{width:4px;height:6px;background:#25283a;border-radius:1px}.profile-avatar-mouth{position:absolute;left:12px;top:21px;width:9px;height:4px;border-bottom:2px solid #a65d59;border-radius:0 0 5px 5px}.profile-avatar-hat{position:absolute;z-index:5;left:11px;top:-4px;width:36px;height:24px}.profile-avatar-hat:before{content:"";position:absolute;left:8px;top:0;width:20px;height:19px;background:#050505;border:2px solid #282e49;border-radius:3px 3px 1px 1px;box-sizing:border-box}.profile-avatar-hat:after{content:"";position:absolute;left:0px;bottom:0;width:36px;height:6px;background:#050505;border:2px solid #282e49;border-radius:50%;box-sizing:border-box}.profile-avatar.neon .profile-avatar-hat:before{background:linear-gradient(135deg,#7cf5e8,#ff5da8,#6b35d5)}.profile-avatar.neon .profile-avatar-hat:after{background:linear-gradient(90deg,#7cf5e8,#ff5da8,#6b35d5)}.profile-avatar.og .profile-avatar-hat:before{content:"og";display:grid;place-items:center;font-size:7px;font-weight:900;color:#fff;background:linear-gradient(#ffdf65,#bd7914);border-color:#8b5c12}.profile-avatar.no-hat .profile-avatar-hat{display:none}.avatar-hair{position:absolute;left:23px;top:-7px;width:108px;height:32px;background:#473026;border:5px solid #282e49;border-radius:14px 14px 4px 4px;z-index:6}.avatar-hat{position:absolute;z-index:5;top:-66px;left:18px;width:118px;height:79px;display:none;pointer-events:none}.avatar-hat .brim{position:absolute;bottom:0;left:0;width:118px;height:18px;background:#050505;border:4px solid #202337;border-radius:50%;box-sizing:border-box}.avatar-hat .crown{position:absolute;bottom:10px;left:30px;width:58px;height:66px;box-sizing:border-box;background:#050505;border:4px solid #202337;border-bottom:0;border-radius:7px 7px 1px 1px}.avatar-hat .band{position:absolute;bottom:14px;left:31px;width:56px;height:6px;background:#303030;z-index:2}.avatar-body{position:absolute;left:12px;top:101px;width:130px;height:86px;background:#5572e9;border:5px solid #282e49;border-radius:10px;box-shadow:inset -10px -9px #3e55bd;overflow:hidden;z-index:2}.avatar-shirt-logo{position:absolute;left:50%;top:50%;width:39px;height:39px;transform:translate(-50%,-50%) rotate(-5deg);display:block;z-index:2}.avatar-shirt-logo .bw-brand-logo{width:100%;height:100%;display:block;filter:drop-shadow(2px 2px 0 #252044)}.avatar-body.pixel-shirt{background:#222431;box-shadow:inset -10px -9px #11131c}.avatar-body.pixel-shirt .avatar-shirt-logo{display:none}.avatar-body.pixel-shirt:after{content:"";position:absolute;left:50%;top:50%;width:28px;height:28px;transform:translate(-50%,-50%);border-radius:0;background:#ffcc58;box-shadow:12px 0 #ff7b84,0 12px #56d8ae,12px 12px #8aa5ff}.avatar-arm{position:absolute;top:108px;width:26px;height:81px;background:#ffd83d;border:5px solid #282e49;border-radius:8px}.avatar-arm.left{left:-9px}.avatar-arm.right{right:-9px}.avatar-leg{position:absolute;top:183px;width:57px;height:88px;background:#303a69;border:5px solid #282e49;border-radius:7px 7px 9px 9px;box-shadow:inset -8px -5px #202b51}.avatar-leg.left{left:22px}.avatar-leg.right{right:22px}.stage-label{position:absolute;bottom:13px;left:0;right:0;text-align:center;font-size:11px;font-weight:800;color:#9098b4;letter-spacing:1.5px}.control-group{margin-bottom:22px}.control-group h3{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:#777f96;margin:0 0 12px}.swatches{display:flex;gap:10px;flex-wrap:wrap}.swatch{width:34px;height:34px;border-radius:10px;border:3px solid white;box-shadow:0 0 0 1px #d8ddec;cursor:pointer}.swatch.selected{box-shadow:0 0 0 2px var(--blue)}.shirt-options{display:grid;gap:10px}.shirt-option{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:10px;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--ink)}.shirt-option.selected{border-color:var(--blue);background:#f5f6ff;box-shadow:0 0 0 1px var(--blue)}.shirt-thumb{width:54px;height:54px;border-radius:10px;display:grid;place-items:center;position:relative;flex-shrink:0}.classic-thumb{background:#5572e9}.pixel-thumb{background:#222431}.shirt-mark .bw-brand-logo{width:100%;height:100%;display:block}.shirt-mark{font-style:italic;background:linear-gradient(135deg,#fff 0%,#fff 38%,#ffcf4a 39%,#ffcf4a 53%,#ff5da8 54%,#ff5da8 68%,#7cf5e8 69%);color:#6b35d5;-webkit-text-stroke:.5px #fff;border:2px solid #252044;border-radius:7px 4px 8px 3px;padding:1px 7px 3px;font-family:Impact,"Arial Black",sans-serif;font-size:26px;font-weight:1000;line-height:1;text-shadow:2px 2px 0 #ff5da8,3px 3px 0 #242044;box-shadow:2px 3px 0 #242044,4px 4px 0 #ffcf4a;transform:rotate(-10deg) skew(-7deg)}.pixel-mark{width:12px;height:12px;background:#ffcc58;box-shadow:12px 0 #ff7b84,0 12px #56d8ae,12px 12px #8aa5ff}.shirt-option-copy{flex:1}.shirt-option-copy strong{display:block;font-size:13px}.shirt-option-copy small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.shirt-check{opacity:0;color:var(--blue);font-weight:900}.shirt-option.selected .shirt-check{opacity:1}.item-card{border:1px solid var(--line);border-radius:14px;padding:13px;display:flex;align-items:center;gap:13px}.item-preview{width:58px;height:58px;border-radius:11px;background:#f1f3f9;display:grid;place-items:center;flex-shrink:0}.mini-hat{position:relative;width:43px;height:37px}.mini-hat:before{content:"";position:absolute;left:11px;top:2px;width:21px;height:25px;background:#050505;border-radius:3px 3px 0 0;border:2px solid #292d3d}.mini-hat:after{content:"";position:absolute;left:1px;bottom:3px;width:41px;height:8px;background:#050505;border:2px solid #292d3d;border-radius:50%}.item-details{flex:1}.item-details strong{display:block;font-size:14px}.item-details small{display:block;color:var(--muted);margin-top:4px}.item-card .btn{padding:9px 12px;font-size:12px}.form-wrap{min-height:calc(100vh - 72px);display:grid;place-items:center;padding:30px 16px}.auth-card{width:min(440px,100%);padding:32px}.auth-card h1{font-size:28px;letter-spacing:-1px;margin:0 0 8px}.auth-card>p{color:var(--muted);font-size:14px;margin:0 0 25px;line-height:1.5}.field{margin-bottom:16px}.field label{display:block;font-size:12px;font-weight:800;margin-bottom:8px;color:#555d74}.field input{width:100%;padding:13px 14px;border:1px solid #dfe4ef;border-radius:11px;background:#fafbfe;outline:none}.field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #335cff17}.auth-card .btn{width:100%;margin-top:5px}.auth-switch{text-align:center;color:var(--muted);font-size:13px;margin-top:19px}.auth-switch button{color:var(--blue);font-weight:800;background:transparent}.notice{font-size:12px;color:#777f96;line-height:1.5;margin-top:18px}.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#202437;color:white;border-radius:12px;padding:12px 18px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:30}.toast.show{opacity:1;transform:translate(-50%,0)}.mobile-menu{display:none}
+@media(max-width:850px){.game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr}.hero-art{position:absolute;right:-5px;bottom:-20px;opacity:.45;transform:scale(.8)}.hero-copy{position:relative;z-index:2}.studio-layout{grid-template-columns:1fr}.topbar{gap:10px}.nav{gap:0}.nav button{padding:9px 8px;font-size:12px}.brand{font-size:17px}.top-actions .btn{padding:10px 12px;font-size:12px}.feature-row{grid-template-columns:1fr}}
+@media(max-width:560px){.topbar{height:auto;min-height:66px;flex-wrap:wrap;padding:12px 14px;gap:8px}.brand{margin-right:auto}.top-actions{margin-left:0}.nav{order:3;width:100%;justify-content:space-between}.nav button{flex:1}.container{padding-top:20px}.hero{border-radius:20px}.game-grid{gap:11px}.game-cover{height:112px}.cover-icon{font-size:44px}.game-info{padding:11px}.game-info h3{font-size:13px}.game-meta{font-size:10px}.panel{padding:16px}.auth-card{padding:25px}.page-title{font-size:27px}}
+
+.catalog-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:18px 0 20px}.catalog-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.catalog-card{border:1px solid var(--line);background:#fff;border-radius:17px;overflow:hidden;box-shadow:var(--shadow);cursor:pointer;transition:transform .15s,border-color .15s}.catalog-card:hover{transform:translateY(-3px);border-color:#aab8ff}.catalog-art{height:170px;background:linear-gradient(145deg,#eef1ff,#e1e8ff);display:grid;place-items:center;position:relative}.catalog-art .avatar{transform:scale(.52);transform-origin:center center}.sale-tag{position:absolute;top:11px;left:11px;background:#ffedf0;color:#c42d50;border-radius:7px;padding:5px 8px;font-size:11px;font-weight:900}.catalog-card-copy{padding:14px}.catalog-card-copy strong{display:block;font-size:14px}.catalog-card-copy p{margin:5px 0 12px;color:var(--muted);font-size:12px;line-height:1.4}.catalog-price{display:flex;align-items:center;justify-content:space-between;gap:8px}.price-now{font-weight:900;color:#a96a00}.price-old{color:#969bad;text-decoration:line-through;font-size:12px;margin-left:5px}.coin-small{font-size:11px;font-weight:900;color:#946000}.catalog-modal-backdrop{position:fixed;inset:0;background:#11172c99;display:none;place-items:center;padding:20px;z-index:50}.catalog-modal-backdrop.open{display:grid}.catalog-modal{width:min(780px,100%);max-height:90vh;overflow:auto;background:white;border-radius:22px;box-shadow:0 25px 80px #0003;display:grid;grid-template-columns:1fr 1fr;position:relative}.catalog-modal-preview{background:linear-gradient(145deg,#eef1ff,#e0e7ff);min-height:400px;display:grid;place-items:center;position:relative;overflow:hidden;padding:18px;box-sizing:border-box}.catalog-modal-preview .avatar{display:block;position:relative;width:154px;height:278px;transform:scale(.9);transform-origin:center center;flex:none}.catalog-art .avatar{display:block;position:relative;width:154px;height:278px;transform:scale(.52);transform-origin:center center;flex:none}.catalog-modal-preview .avatar-hat{z-index:3}.catalog-modal-preview .avatar-head,.catalog-modal-preview .avatar-body,.catalog-modal-preview .avatar-arm,.catalog-modal-preview .avatar-leg{display:block}.catalog-art .avatar-shirt-logo .brandmark{transform:rotate(-8deg) skew(-5deg)}.catalog-modal-info{padding:34px 28px}.catalog-modal-info h2{font-size:27px;letter-spacing:-.8px;margin:9px 0}.catalog-modal-info p{color:var(--muted);line-height:1.6;font-size:14px}.catalog-modal-price{font-size:27px;font-weight:1000;color:#a96a00;margin:18px 0}.catalog-close{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;background:#fff;color:var(--ink);border:1px solid var(--line);font-size:22px;z-index:2}.catalog-owned{background:#e7f8ef;color:#16794d;border-radius:8px;padding:6px 9px;font-size:11px;font-weight:900;display:inline-block}.catalog-empty{padding:22px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);grid-column:1/-1}.catalog-preview-label{position:absolute;bottom:15px;left:0;right:0;text-align:center;font-size:10px;letter-spacing:1px;font-weight:900;color:#7e89ae}@media(max-width:900px){.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.catalog-modal{grid-template-columns:1fr}.catalog-modal-preview{min-height:320px}.catalog-modal-info{padding:25px}}@media(max-width:520px){.catalog-grid{grid-template-columns:1fr 1fr;gap:10px}.catalog-art{height:135px}.catalog-card-copy{padding:10px}.catalog-modal-backdrop{padding:10px}}
+
+
+.catalog-item-only{width:100%;height:100%;min-height:150px;display:grid;place-items:center;position:relative;overflow:hidden}
+.catalog-hat-only{min-height:150px}.catalog-pumpkin-mask{width:136px;height:120px;position:relative;background:radial-gradient(ellipse at 36% 22%,#ffb34b 0%,#ff8b1e 35%,#f47712 68%,#c84b08 100%);border:4px solid #6b2a12;border-radius:48% 48% 45% 45%/43% 43% 55% 55%;box-shadow:inset 12px 0 0 #c94f0d,inset -13px 0 0 #c94f0d,inset 0 -12px 0 #b74409, inset 0 0 0 2px #ffb64d;transform:scale(.9)}.catalog-pumpkin-mask:before{content:"";position:absolute;left:25px;top:31px;width:29px;height:29px;background:#ffe923;clip-path:polygon(50% 0,100% 100%,0 100%);filter:drop-shadow(0 0 1px #ffd900);box-shadow:0 0 0 2px #6b2a12}.catalog-pumpkin-mask:after{content:"";position:absolute;right:25px;top:31px;width:29px;height:29px;background:#ffe923;clip-path:polygon(50% 0,100% 100%,0 100%)}.pumpkin-nose{position:absolute;left:58px;top:59px;width:22px;height:20px;background:#ffe923;clip-path:polygon(50% 0,100% 100%,0 100%);z-index:2}.pumpkin-mouth{position:absolute;left:14px;right:14px;bottom:16px;height:35px;background:#ffe923;clip-path:polygon(0 0,10% 18%,22% 32%,35% 40%,43% 43%,43% 65%,57% 65%,57% 43%,70% 39%,83% 29%,100% 0,96% 37%,88% 63%,76% 82%,61% 94%,50% 100%,38% 94%,23% 83%,11% 63%,4% 37%);overflow:hidden;filter:drop-shadow(0 0 1px #6b2a12)}.pumpkin-mouth:before{content:"";position:absolute;left:31%;top:0;width:9%;height:64%;background:#d9560d;border-left:2px solid #6b2a12;border-right:2px solid #6b2a12}.pumpkin-mouth:after{content:"";position:absolute;left:66%;top:0;width:9%;height:64%;background:#d9560d;border-left:2px solid #6b2a12;border-right:2px solid #6b2a12}.pumpkin-tooth{display:none}
+.pumpkin-mouth i{display:none}.pumpkin-mouth{isolation:isolate}.pumpkin-stem{position:absolute;left:49px;top:-19px;width:18px;height:23px;background:#4b7b27;border:3px solid #252044;border-radius:5px 5px 1px 1px;transform:rotate(5deg)}
+.catalog-top-hat{width:170px;height:145px;position:relative;filter:drop-shadow(5px 8px 0 rgba(37,32,68,.14));transform:scale(.9)}
+.catalog-hat-crown{position:absolute;left:42px;top:12px;width:86px;height:92px;border:4px solid #252044;border-radius:15px 15px 5px 5px;background:linear-gradient(135deg,#7cf5e8 0%,#7cf5e8 28%,#ff5da8 29%,#ff5da8 58%,#6b35d5 59%,#6b35d5 100%);box-shadow:inset -8px 0 rgba(37,32,68,.12)}
+.catalog-hat-band{position:absolute;left:43px;top:78px;width:84px;height:17px;background:#ffcf4a;border-top:3px solid #252044;border-bottom:3px solid #252044;z-index:2}
+.catalog-hat-brim{position:absolute;left:12px;top:98px;width:146px;height:28px;border:4px solid #252044;border-radius:50%;background:linear-gradient(90deg,#7cf5e8,#ff5da8,#6b35d5);z-index:3}
+/* OG golden trophy item artwork */
+.catalog-og-trophy{position:relative;width:150px;height:150px;display:block;filter:drop-shadow(4px 6px 0 rgba(37,32,68,.16))}
+.catalog-og-cup{position:absolute;left:43px;top:20px;width:64px;height:59px;background:linear-gradient(135deg,#fff0a0 0%,#f8c72e 28%,#c98200 52%,#ffe66b 74%,#d99a08 100%);border:4px solid #6c4200;border-radius:9px 9px 20px 20px;display:grid;place-items:center;color:#543000;font-weight:1000;font-size:17px;text-transform:lowercase;text-shadow:0 1px #fff0a0}
+.catalog-og-cup:before,.catalog-og-cup:after{content:"";position:absolute;top:9px;width:22px;height:25px;border:5px solid #d99a08;border-radius:50%;z-index:-1}
+.catalog-og-cup:before{left:-22px}.catalog-og-cup:after{right:-22px}
+.catalog-og-stem{position:absolute;left:66px;top:79px;width:18px;height:20px;background:linear-gradient(90deg,#b87900,#ffe66b,#c98200);border:3px solid #6c4200}
+.catalog-og-base{position:absolute;left:49px;top:98px;width:52px;height:15px;background:linear-gradient(#ffe66b,#c98200);border:3px solid #6c4200;border-radius:4px}
+.item-preview .catalog-og-trophy{transform:scale(.38);transform-origin:center center;flex:none}
+#catalogAvatarPreview .catalog-og-trophy{transform:scale(1.2)}
+.avatar-og-trophy{position:absolute;z-index:7;left:25px;top:-53px;width:104px;height:65px;pointer-events:none}
+.avatar-og-trophy .catalog-og-trophy{transform:scale(.62);transform-origin:top left}
+
+/* Consistent Neon Dream Top Hat artwork across catalog and owned-item thumbnail */
+.item-preview .catalog-item-only{width:58px;height:58px;min-height:0;display:grid;place-items:center;overflow:hidden}
+.item-preview .catalog-hat-only{min-height:0}.item-preview .catalog-pumpkin-mask{transform:scale(.32);transform-origin:center center;flex:none}
+.item-preview .catalog-top-hat{transform:scale(.32);transform-origin:center center;flex:none}
+.item-preview .catalog-hat-crown{left:42px;top:12px;width:86px;height:92px;border:4px solid #252044;border-radius:15px 15px 5px 5px;background:linear-gradient(135deg,#7cf5e8 0%,#7cf5e8 28%,#ff5da8 29%,#ff5da8 58%,#6b35d5 59%,#6b35d5 100%)}
+.item-preview .catalog-hat-band{left:43px;top:78px;width:84px;height:17px;background:#ffcf4a;border-top:3px solid #252044;border-bottom:3px solid #252044}
+.item-preview .catalog-hat-brim{left:12px;top:98px;width:146px;height:28px;border:4px solid #252044;border-radius:50%;background:linear-gradient(90deg,#7cf5e8,#ff5da8,#6b35d5)}
+/* Wear the same top-hat silhouette and colors shown in the catalog */
+.avatar-hat.neon-catalog-hat{width:110px;height:94px;top:-77px;left:22px;z-index:5}
+
+/* Classic and neon hats share identical geometry; only their colors differ. */
+.avatar-hat:not(.neon-catalog-hat) .crown{left:27px;top:8px;bottom:auto;width:56px;height:60px;box-sizing:border-box;border:4px solid #252044;border-radius:15px 15px 5px 5px;border-bottom:4px solid #252044;background:#050505;box-shadow:inset -8px 0 rgba(37,32,68,.12)}
+.avatar-hat:not(.neon-catalog-hat) .band{left:28px;top:51px;bottom:auto;width:55px;height:11px;box-sizing:border-box;background:#303030;border-top:3px solid #252044;border-bottom:3px solid #252044;z-index:2}
+.avatar-hat:not(.neon-catalog-hat) .brim{left:7px;top:64px;bottom:auto;width:96px;height:18px;box-sizing:border-box;border:4px solid #252044;border-radius:50%;background:#050505;z-index:3}
+.avatar-hat.neon-catalog-hat .crown{left:27px;top:8px;bottom:auto;width:56px;height:60px;box-sizing:border-box;border:4px solid #252044;border-radius:15px 15px 5px 5px;border-bottom:4px solid #252044;background:linear-gradient(135deg,#7cf5e8 0%,#7cf5e8 28%,#ff5da8 29%,#ff5da8 58%,#6b35d5 59%,#6b35d5 100%);box-shadow:inset -8px 0 rgba(37,32,68,.12)}
+.avatar-hat.neon-catalog-hat .band{left:28px;top:51px;bottom:auto;width:55px;height:11px;box-sizing:border-box;background:#ffcf4a;border-top:3px solid #252044;border-bottom:3px solid #252044;z-index:2}
+.avatar-hat.neon-catalog-hat .brim{left:7px;top:64px;bottom:auto;width:96px;height:18px;box-sizing:border-box;border:4px solid #252044;border-radius:50%;background:linear-gradient(90deg,#7cf5e8,#ff5da8,#6b35d5);z-index:3}
+.catalog-shirt-only{width:120px;height:125px;clip-path:polygon(22% 0,39% 0,50% 12%,61% 0,78% 0,100% 25%,82% 43%,75% 33%,75% 100%,25% 100%,25% 33%,18% 43%,0 25%);display:grid;place-items:center;filter:drop-shadow(3px 5px 0 rgba(37,32,68,.18))}
+.catalog-shirt-only .avatar-shirt-logo{position:static;display:block;width:42px;height:42px;transform:rotate(-8deg)}
+.catalog-shirt-only .bw-brand-logo{width:100%;height:100%}
+#catalogAvatarPreview .catalog-item-only{min-height:300px}
+#catalogAvatarPreview .catalog-hat-only{min-height:300px}
+#catalogAvatarPreview .catalog-pumpkin-mask{transform:scale(1.45);transform-origin:center center}
+#catalogAvatarPreview .catalog-top-hat{transform:scale(1.5)}
+
+
+.neon-catalog-hat .crown{background:linear-gradient(135deg,#7cf5e8 0%,#7cf5e8 28%,#ff5da8 29%,#ff5da8 58%,#6b35d5 59%,#6b35d5 100%)!important;border:4px solid #252044!important}.neon-catalog-hat .band{background:#ffcf4a!important}.neon-catalog-hat .brim{background:linear-gradient(90deg,#7cf5e8,#ff5da8,#6b35d5)!important;border:4px solid #252044!important}
+.public-avatar-layout{display:grid;grid-template-columns:minmax(190px,260px) 1fr;gap:22px;align-items:start;margin-top:18px}.public-avatar-stage{min-height:330px;border-radius:16px;background:radial-gradient(circle at 50% 35%,#fff,#e7ecff);display:grid;place-items:center;overflow:hidden;padding:24px}.public-avatar-stage .avatar{transform:scale(.88);transform-origin:center center}.public-worn-list{display:grid;gap:10px}.public-worn-item{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}.public-worn-icon{width:48px;height:48px;border-radius:10px;background:#f0f2ff;display:grid;place-items:center;font-size:22px}.public-avatar-stage .avatar-hat{display:block}.public-avatar-stage .avatar-hat.hidden{display:none}.public-avatar-stage .avatar-og-trophy{display:block}@media(max-width:620px){.public-avatar-layout{grid-template-columns:1fr}.public-avatar-stage{min-height:300px}}
+
+/* Item thumbnails in the public profile use distinct hat artwork, not emoji. */
+.public-worn-hat{cursor:pointer;transition:border-color .15s,transform .15s}.public-worn-hat:hover,.public-worn-hat:focus{border-color:#aab8ff;outline:2px solid #c7d2fe;outline-offset:1px}.profile-hat-view{margin-left:auto;font-size:11px;font-weight:800;color:#6255c7;white-space:nowrap}
+.public-worn-icon.artwork{overflow:hidden;position:relative;flex:0 0 48px;padding:0;background:#f0f2ff}
+.public-worn-icon.artwork .catalog-item-only{width:48px;height:48px;min-height:0;overflow:hidden}
+.public-worn-icon.artwork .catalog-hat-only{min-height:0}.public-worn-icon.artwork .catalog-pumpkin-mask{transform:scale(.29);transform-origin:center center;flex:none}
+.public-worn-icon.artwork .catalog-top-hat{position:absolute;left:50%;top:50%;margin-left:-85px;margin-top:-72.5px;transform:scale(.29);transform-origin:center center;flex:none}
+.public-worn-icon.artwork .profile-neon-hat-svg{width:48px;height:48px;display:block;flex:none}.public-worn-icon.artwork .catalog-og-trophy{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.31);transform-origin:center center;flex:none}
+.public-worn-icon.artwork .catalog-hat-crown{background:#090909!important;border-color:#252044}
+.public-worn-icon.artwork .catalog-hat-band{background:#090909!important}
+.public-worn-icon.artwork .catalog-hat-brim{background:#090909!important}
+.public-worn-icon.artwork .classic-black .catalog-hat-crown{background:#090909!important}
+.public-worn-icon.artwork .classic-black .catalog-hat-band{background:#090909!important}
+.public-worn-icon.artwork .classic-black .catalog-hat-brim{background:#090909!important}
+.worn-hair-thumb{width:48px;height:48px;position:relative;--hair-color:#473026}
+.worn-hair-thumb:before{content:'';position:absolute;left:12px;top:8px;width:24px;height:27px;border-radius:12px 12px 8px 8px;background:var(--hair-color);box-shadow:0 -3px 0 2px var(--hair-color)}
+.worn-hair-thumb span{position:absolute;left:15px;top:17px;width:18px;height:17px;border-radius:6px 6px 8px 8px;background:#f2c6a0}
+.worn-hair-thumb.long:after{content:'';position:absolute;left:10px;top:18px;width:28px;height:24px;border-radius:4px 4px 10px 10px;background:var(--hair-color);z-index:0}
+.worn-hair-thumb.long span{z-index:1}
+.worn-shirt-thumb{width:48px;height:48px;display:grid;place-items:center;background:#5572e9;clip-path:polygon(28% 15%,42% 8%,58% 8%,72% 15%,96% 30%,84% 48%,73% 40%,73% 92%,27% 92%,27% 40%,16% 48%,4% 30%);color:#fff}
+.worn-shirt-thumb.pixel{background:#222431;image-rendering:pixelated}
+.worn-shirt-thumb span{font-weight:900;font-size:11px}
+
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand"><span class="brandmark"><svg class="bw-brand-logo" viewBox="0 0 40 40" role="img" aria-label="BlockWorld logo"><defs><linearGradient id="bwBrandGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".38" stop-color="#ffffff"/><stop offset=".39" stop-color="#ffcf4a"/><stop offset=".53" stop-color="#ffcf4a"/><stop offset=".54" stop-color="#ff5da8"/><stop offset=".68" stop-color="#ff5da8"/><stop offset=".69" stop-color="#7cf5e8"/><stop offset="1" stop-color="#7cf5e8"/></linearGradient></defs><g transform="rotate(-8 20 20)"><rect x="4" y="4" width="32" height="32" rx="10" fill="#ffcf4a"/><rect x="3" y="3" width="31" height="31" rx="10" fill="#ffffff" stroke="#252044" stroke-width="2"/><path d="M12 8h10c6 0 8 7 3 10 5 3 2 9-4 9H12z" fill="url(#bwBrandGrad)" stroke="#252044" stroke-width="1.5" stroke-linejoin="round"/><path d="M15 11h6c3 0 4 4 1 5h-7zm0 8h7c3 0 3 5 0 5h-7z" fill="#6b35d5" stroke="#ffffff" stroke-width=".6"/><path d="M25 9h3v18h-3z" fill="#ffcf4a" stroke="#252044" stroke-width=".8"/></g></svg></span> BlockWorld</div>
+  <nav class="nav" aria-label="Main navigation">
+    <button class="active" data-page="home">Home</button>
+    <button data-page="studio">Avatar Studio</button>
+    <button data-page="catalog">Catalog</button>
+    <button data-page="profile">Profiles</button>
+    <button data-page="currency">Hourly Reward</button>
+  </nav>
+  <div class="top-actions" id="topActions">
+    <button class="btn outline" data-page="login">Log in</button>
+    <button class="btn primary" data-page="signup">Sign up</button>
+  </div>
+</header>
+
+<main class="container page active" id="home">
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow">Your next adventure starts here</div>
+      <h1>Play big.<br>Imagine bigger.</h1>
+      <p>Explore worlds made by the community, meet new friends, and build an avatar that's completely you.</p>
+      <button class="btn" style="background:white;color:#2447df" data-page="studio">Customize your avatar ↗</button>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="floating-block one"></div><div class="floating-block two"></div><div class="floating-block three"></div>
+      <div class="toy"><div class="toy-hair"></div><div class="toy-head"></div><i class="toy-eye left"></i><i class="toy-eye right"></i><i class="toy-smile"></i><div class="toy-body"></div><div class="toy-leg left"></div><div class="toy-leg right"></div></div>
+    </div>
+  </section>
+  <section class="feature-row">
+    <div class="panel feature"><div class="feature-icon">🧱</div><div><h3>Create your own world</h3><p>Dream up an experience and make it your own. Your imagination sets the limits.</p></div></div>
+    <div class="panel feature"><div class="feature-icon">✨</div><div><h3>Make your look yours</h3><p>Mix colors and accessories in Avatar Studio, then show off your signature style.</p></div></div>
+  </section>
+</main>
+
+<main class="container page" id="studio">
+  <h1 class="page-title">Avatar Studio</h1><p class="page-subtitle">Make a look that feels like you. Changes preview instantly.</p>
+  <div class="studio-layout">
+    <section class="panel">
+      <div class="avatar-stage"><div class="stage-grid"></div><div class="avatar" id="avatarPreview">
+        <div class="avatar-hair" id="avatarHair"></div>
+        <div class="avatar-hat" id="avatarHat"><div class="crown"></div><div class="band"></div><div class="brim"></div></div>
+        <div class="avatar-head" id="avatarHead"><div class="avatar-face"><div class="avatar-eyes"><i></i><i></i></div><div class="avatar-mouth"></div></div></div>
+        <div class="avatar-arm left" id="armLeft"></div><div class="avatar-arm right" id="armRight"></div>
+        <div class="avatar-body" id="avatarBody"><span class="avatar-shirt-logo"><svg class="bw-brand-logo" viewBox="0 0 40 40" role="img" aria-label="BlockWorld Tee logo"><defs><linearGradient id="bwAvatarBrandGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".38" stop-color="#ffffff"/><stop offset=".39" stop-color="#ffcf4a"/><stop offset=".53" stop-color="#ffcf4a"/><stop offset=".54" stop-color="#ff5da8"/><stop offset=".68" stop-color="#ff5da8"/><stop offset=".69" stop-color="#7cf5e8"/><stop offset="1" stop-color="#7cf5e8"/></linearGradient></defs><g transform="rotate(-8 20 20)"><rect x="4" y="4" width="32" height="32" rx="10" fill="#ffcf4a"/><rect x="3" y="3" width="31" height="31" rx="10" fill="#ffffff" stroke="#252044" stroke-width="2"/><path d="M12 8h10c6 0 8 7 3 10 5 3 2 9-4 9H12z" fill="url(#bwAvatarBrandGrad)" stroke="#252044" stroke-width="1.5" stroke-linejoin="round"/><path d="M15 11h6c3 0 4 4 1 5h-7zm0 8h7c3 0 3 5 0 5h-7z" fill="#6b35d5" stroke="#ffffff" stroke-width=".6"/><path d="M25 9h3v18h-3z" fill="#ffcf4a" stroke="#252044" stroke-width=".8"/></g></svg></span></div><div class="avatar-leg left"></div><div class="avatar-leg right"></div>
+      </div><div class="stage-label">LIVE PREVIEW</div></div>
+    </section>
+    <section class="panel">
+      
+      <div class="control-group"><h3>Hair</h3><div class="field"><label for="hairColor">Hair color</label><div style="display:flex;align-items:center;gap:12px"><input id="hairColor" type="color" value="#473026" aria-label="Hair color" style="width:58px;height:42px;padding:3px;border:1px solid var(--line);border-radius:9px;background:#fff"><span class="muted" style="font-size:13px">Choose your hair color</span></div></div><div class="field" style="margin-top:12px"><label for="hairStyle">Hair length</label><select id="hairStyle" class="input"><option value="short">Short hair</option><option value="long">Long hair</option></select><small style="display:block;color:var(--muted);margin-top:5px">Short hair uses the current default hairstyle.</small></div></div>
+      <div class="control-group"><h3>T-shirts</h3><div class="shirt-options">
+        <button class="shirt-option selected" type="button" data-shirt="classic">
+          <span class="shirt-thumb classic-thumb"><i class="shirt-mark"><svg class="bw-brand-logo" viewBox="0 0 40 40" role="img" aria-label="BlockWorld logo"><defs><linearGradient id="bwBrandGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".38" stop-color="#ffffff"/><stop offset=".39" stop-color="#ffcf4a"/><stop offset=".53" stop-color="#ffcf4a"/><stop offset=".54" stop-color="#ff5da8"/><stop offset=".68" stop-color="#ff5da8"/><stop offset=".69" stop-color="#7cf5e8"/><stop offset="1" stop-color="#7cf5e8"/></linearGradient></defs><g transform="rotate(-8 20 20)"><rect x="4" y="4" width="32" height="32" rx="10" fill="#ffcf4a"/><rect x="3" y="3" width="31" height="31" rx="10" fill="#ffffff" stroke="#252044" stroke-width="2"/><path d="M12 8h10c6 0 8 7 3 10 5 3 2 9-4 9H12z" fill="url(#bwBrandGrad)" stroke="#252044" stroke-width="1.5" stroke-linejoin="round"/><path d="M15 11h6c3 0 4 4 1 5h-7zm0 8h7c3 0 3 5 0 5h-7z" fill="#6b35d5" stroke="#ffffff" stroke-width=".6"/><path d="M25 9h3v18h-3z" fill="#ffcf4a" stroke="#252044" stroke-width=".8"/></g></svg></i></span>
+          <span class="shirt-option-copy"><strong>BlockWorld Tee</strong><small>Blue graphic T-shirt</small></span>
+          <span class="shirt-check">✓</span>
+        </button>
+        <button class="shirt-option" type="button" data-shirt="pixel">
+          <span class="shirt-thumb pixel-thumb"><i class="pixel-mark"></i></span>
+          <span class="shirt-option-copy"><strong>Pixel Pop Tee</strong><small>Black pixel-art T-shirt</small></span>
+          <span class="shirt-check">✓</span>
+        </button>
+      </div></div>
+      <div class="control-group"><h3>Accessories</h3><div class="item-card"><div class="item-preview"><div class="mini-hat"></div></div><div class="item-details"><strong>hat</strong><small>Classic black top hat</small></div><button class="btn primary" id="hatToggle">Wear item</button></div><div id="ownedCatalogAccessories"></div></div>
+      <button class="btn outline" id="resetAvatar" style="width:100%">Reset avatar</button>
+    </section>
+  </div>
+</main>
+
+
+
+
+<main class="container page" id="catalog">
+  <h1 class="page-title">Item Catalog</h1>
+  <p class="page-subtitle">Browse limited-time deals, preview every item on an avatar, and buy with your BlockWorld coins.</p>
+  <div class="catalog-toolbar"><div><strong>Currently on sale</strong><div class="notice" style="margin-top:4px">Sale prices are shown in coins.</div></div><button class="btn outline" id="catalogRefresh" type="button">Refresh catalog</button></div>
+  <div class="catalog-grid" id="catalogGrid"><div class="catalog-empty">Loading items…</div></div>
+</main>
+<div class="catalog-modal-backdrop" id="catalogModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="catalogModalName">
+  <div class="catalog-modal">
+    <button class="catalog-close" id="catalogClose" type="button" aria-label="Close item details">×</button>
+    <div class="catalog-modal-preview"><div class="avatar" id="catalogAvatarPreview"><div class="avatar-hair"></div><div class="avatar-hat"><div class="crown"></div><div class="band"></div><div class="brim"></div></div><div class="avatar-head"><div class="avatar-face"><div class="avatar-eyes"><i></i><i></i></div><div class="avatar-mouth"></div></div></div><div class="avatar-arm left"></div><div class="avatar-arm right"></div><div class="avatar-body"><span class="avatar-shirt-logo"><svg class="bw-brand-logo" viewBox="0 0 40 40"><rect x="3" y="3" width="31" height="31" rx="10" fill="#fff" stroke="#252044" stroke-width="2"/><path d="M12 8h10c6 0 8 7 3 10 5 3 2 9-4 9H12z" fill="#ff5da8" stroke="#252044" stroke-width="1.5"/><path d="M15 11h6c3 0 4 4 1 5h-7zm0 8h7c3 0 3 5 0 5h-7z" fill="#6b35d5" stroke="#fff" stroke-width=".6"/></svg></span></div><div class="avatar-leg left"></div><div class="avatar-leg right"></div></div><div class="catalog-preview-label">ITEM PREVIEW</div></div>
+    <div class="catalog-modal-info"><span class="sale-tag" id="catalogModalSaleTag" style="position:static;display:inline-block">ON SALE</span><h2 id="catalogModalName">Item name</h2><p id="catalogModalDescription"></p><div><span class="price-now" id="catalogModalPrice">0 coins</span><span class="price-old" id="catalogModalOldPrice"></span></div><p id="catalogModalStatus">See how it looks on your avatar before buying.</p><button class="btn primary" id="catalogBuyButton" type="button" style="width:100%;margin-top:8px">Buy item</button></div>
+  </div>
+</div>
+
+<main class="container page" id="currency">
+  <h1 class="page-title">BlockWorld Currency</h1>
+  <p class="page-subtitle">Claim a random reward every hour and build up your wallet.</p>
+  <div class="card" style="max-width:720px;margin:0 auto;padding:26px">
+    <div style="text-align:center;padding:18px 10px 24px">
+      <div style="font-size:14px;color:var(--muted);font-weight:800;letter-spacing:1px">YOUR BALANCE</div>
+      <div id="currencyBalance" style="display:flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(42px,8vw,64px);font-weight:1000;letter-spacing:-2px;margin:8px 0;color:#b77900"><svg class="bw-coin-icon" style="width:56px;height:56px;flex-basis:56px" viewBox="0 0 40 40" role="img" aria-label="BlockWorld Tee logo"><defs><linearGradient id="bwBalanceLogo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".38" stop-color="#ffffff"/><stop offset=".39" stop-color="#ffcf4a"/><stop offset=".53" stop-color="#ffcf4a"/><stop offset=".54" stop-color="#ff5da8"/><stop offset=".68" stop-color="#ff5da8"/><stop offset=".69" stop-color="#7cf5e8"/><stop offset="1" stop-color="#7cf5e8"/></linearGradient></defs><g transform="rotate(-8 20 20)"><rect x="4" y="4" width="32" height="32" rx="10" fill="#ffcf4a"/><rect x="3" y="3" width="31" height="31" rx="10" fill="#ffffff" stroke="#252044" stroke-width="2"/><path d="M12 8h10c6 0 8 7 3 10 5 3 2 9-4 9H12z" fill="url(#bwBalanceLogo)" stroke="#252044" stroke-width="1.5" stroke-linejoin="round"/><path d="M15 11h6c3 0 4 4 1 5h-7zm0 8h7c3 0 3 5 0 5h-7z" fill="#6b35d5" stroke="#ffffff" stroke-width=".6"/><path d="M25 9h3v18h-3z" fill="#ffcf4a" stroke="#252044" stroke-width=".8"/></g></svg><span>0</span></div>
+      <div id="currencyStatus" class="notice" aria-live="polite">Log in to view your wallet and claim rewards.</div>
+      <button class="btn primary" id="claimCurrencyButton" type="button" style="margin-top:16px" disabled>Claim hourly reward</button>
+      <div id="currencyCountdown" style="margin-top:12px;color:var(--muted);font-size:13px"></div>
+    </div>
+    <div style="border-top:1px solid var(--line);padding-top:18px">
+      <h2 style="font-size:18px;margin:0 0 8px">Hourly reward</h2>
+      <p style="margin:0;color:var(--muted);line-height:1.6">Get a random amount of <strong>100–500 coins</strong> once every 60 minutes. Your balance and claim time are saved to your account, so refreshing the page won't reset the timer.</p>
+    </div>
+  </div>
+</main>
+
+<main class="container page" id="profile">
+  <h1 class="page-title">Player Profiles</h1>
+  <p class="page-subtitle">Choose your display name, tell everyone a little about yourself, and find other BlockWorld players.</p>
+  <div class="studio-layout">
+    <section class="panel">
+      <h2 style="margin:0 0 6px;font-size:21px">Your profile</h2>
+      <p style="margin:0 0 22px;color:var(--muted);font-size:13px;line-height:1.5">Your username is how players find you. Your display name and bio appear on your public profile.</p>
+      <div id="profileSignedOut" class="notice" style="display:none;margin:0 0 15px">Log in to create or edit your player profile.</div>
+      <form id="changeUsernameForm" style="margin-bottom:22px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#fafbff">
+        <h3 style="margin:0 0 6px;font-size:16px">Change username</h3>
+        <p style="margin:0 0 12px;color:var(--muted);font-size:13px;line-height:1.5">Changing your username costs <strong>10,000 coins</strong>. Make sure it is available before confirming.</p>
+        <div class="field"><label for="newUsername">NEW USERNAME</label><input id="newUsername" name="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="3–20 letters, numbers, or underscores"></div>
+        <button class="btn primary" id="changeUsernameButton" type="submit">Change username — 10,000 coins</button>
+      </form>
+      <form id="profileForm">
+        <div class="field"><label for="profileDisplayName">DISPLAY NAME</label><input id="profileDisplayName" name="displayName" required minlength="1" maxlength="30" placeholder="What should we call you?"></div>
+        <div class="field"><label for="profileBio">BIO</label><textarea id="profileBio" name="bio" maxlength="160" rows="4" placeholder="Tell the BlockWorld community about yourself…" style="width:100%;padding:13px 14px;border:1px solid #dfe4ef;border-radius:11px;background:#fafbfe;resize:vertical"></textarea><div class="notice"><span id="bioCount">0</span>/160 characters</div></div>
+        <button class="btn primary" id="saveProfileButton" type="submit">Save profile</button>
+      </form>
+      <div id="profilePreview" style="margin-top:24px;padding:18px;border:1px solid var(--line);border-radius:14px;background:#fafbff;display:none">
+        <div style="display:flex;align-items:center;gap:13px"><div class="profile-avatar" id="profileAvatarPicture" aria-label="Your avatar profile picture"><div class="profile-avatar-hair"></div><div class="profile-avatar-hat"></div><div class="profile-avatar-head"><div class="profile-avatar-eyes"><i></i><i></i></div><div class="profile-avatar-mouth"></div></div></div><div><div id="previewDisplayName" style="font-weight:900;font-size:18px"></div><div id="previewUsername" style="color:var(--muted);font-size:13px;margin-top:3px"></div></div></div>
+        <p id="previewBio" style="font-size:14px;line-height:1.6;white-space:pre-wrap;margin:15px 0 0;color:#454b60"></p>
+        <div id="previewJoined" class="notice"></div>
+      </div>
+    </section>
+    <section class="panel">
+      <h2 style="margin:0 0 6px;font-size:21px">Find a player</h2>
+      <p style="margin:0 0 20px;color:var(--muted);font-size:13px;line-height:1.5">Search by exact username to view someone's public profile.</p>
+      <form id="findProfileForm" style="display:flex;gap:8px;align-items:stretch"><div class="field" style="flex:1;min-width:0;margin:0"><label for="findUsername">PLAYER USERNAME</label><input id="findUsername" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="e.g. Builder123"></div><button class="btn primary" type="submit" style="align-self:end">Search</button></form>
+      <div id="publicProfileResult" style="margin-top:20px" aria-live="polite"><div class="notice">Search for a player to see their profile here.</div></div>
+    </section>
+  </div>
+</main>
+
+<main class="page" id="login">
+  <div class="form-wrap"><form class="auth-card" id="loginForm"><h1>Welcome back!</h1><p>Log in to get back to your favorite worlds.</p>
+    <div class="field"><label for="loginUser">USERNAME OR EMAIL</label><input id="loginUser" name="username" autocomplete="username" required placeholder="Enter your username"></div>
+    <div class="field"><label for="loginPass">PASSWORD</label><input id="loginPass" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password"></div>
+    <button class="btn primary" type="submit">Log in</button><div class="auth-switch">New to BlockWorld? <button type="button" data-page="signup">Create an account</button></div>
+    <div class="notice">Your account is created on this BlockWorld server. Use a unique password and keep it private.</div>
+  </form></div>
+</main>
+
+<main class="page" id="signup">
+  <div class="form-wrap"><form class="auth-card" id="signupForm"><h1>Join BlockWorld</h1><p>Create an account and start your next adventure.</p>
+    <div class="field"><label for="signupUser">USERNAME</label><input id="signupUser" name="username" autocomplete="username" required minlength="3" maxlength="20" placeholder="Choose a username"></div>
+    <div class="field"><label for="signupEmail">EMAIL</label><input id="signupEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+    <div class="field"><label for="signupPass">PASSWORD</label><input id="signupPass" name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters"></div>
+    <button class="btn primary" type="submit">Create account</button><div class="auth-switch">Already have an account? <button type="button" data-page="login">Log in</button></div>
+    <div class="notice">Passwords are securely hashed by the server. Never reuse a password from another site.</div>
+  </form></div>
+</main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const pages = [...document.querySelectorAll('.page')];
+const navButtons = [...document.querySelectorAll('[data-page]')];
+const topActions = document.getElementById('topActions');
+let signedInAs = '';
+let currentUser = null;
+function showPage(name){
+  pages.forEach(p=>p.classList.toggle('active',p.id===name));
+  document.querySelectorAll('.nav [data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+  if(name==='login'||name==='signup'){topActions.style.display='none'}else{topActions.style.display='flex'}
+  if(name==='profile') refreshProfilePage();
+  if(name==='currency') refreshCurrencyPage();
+  if(name==='catalog') loadCatalog();
+  if(name==='studio') loadCatalogInventoryForStudio();
+  refreshHeaderCoinCounter();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+navButtons.forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function toast(message){const t=document.getElementById('toast');t.textContent=message;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
+async function authRequest(endpoint, payload){
+  const response = await fetch('/api/'+endpoint, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    credentials:'same-origin',
+    body:JSON.stringify(payload)
+  });
+  const data = await response.json().catch(()=>({error:'Unexpected server response.'}));
+  if(!response.ok) throw new Error(data.error || 'Something went wrong.');
+  return data;
+}
+document.getElementById('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const button=e.currentTarget.querySelector('button[type="submit"]');
+  button.disabled=true; button.textContent='Logging in…';
+  try{
+    const data=await authRequest('login',{username:document.getElementById('loginUser').value.trim(),password:document.getElementById('loginPass').value});
+    currentUser=data.user; signedInAs=data.user.username; updateUserActions(); toast('Welcome back, '+signedInAs+'!'); showPage('home');
+    e.currentTarget.reset();
+  }catch(err){toast(err.message)}
+  finally{button.disabled=false;button.textContent='Log in'}
+});
+document.getElementById('signupForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const button=e.currentTarget.querySelector('button[type="submit"]');
+  button.disabled=true; button.textContent='Creating account…';
+  try{
+    const data=await authRequest('signup',{username:document.getElementById('signupUser').value.trim(),email:document.getElementById('signupEmail').value.trim(),password:document.getElementById('signupPass').value});
+    currentUser=data.user; signedInAs=data.user.username; updateUserActions(); toast('Welcome to BlockWorld, '+signedInAs+'!'); showPage('home');
+    e.currentTarget.reset();
+  }catch(err){toast(err.message)}
+  finally{button.disabled=false;button.textContent='Create account'}
+});
+async function loadSession(){
+  try{
+    const response=await fetch('/api/me',{credentials:'same-origin'});
+    const data=await response.json();
+    if(data.user){currentUser=data.user;signedInAs=data.user.username;updateUserActions()}
+    else {currentUser=null; updateProfileForm()}
+  }catch(_){}
+}
+loadSession().then(async()=>{updateProfileForm();if(currentUser){try{const r=await fetch('/api/profile/'+encodeURIComponent(currentUser.username),{credentials:'same-origin'});const d=await r.json();const o=d.profile&&d.profile.outfit||{};applySavedAvatarOutfit(o)}catch(_){}}});
+function applySavedAvatarOutfit(o){o=o&&typeof o==='object'?o:{};const validColor=v=>/^#[0-9a-fA-F]{6}$/.test(v||'');const skin=validColor(o.skinColor)?o.skinColor:'#ffd83d';const hairColor=validColor(o.hairColor)?o.hairColor:'#473026';const head=document.getElementById('avatarHead');const body=document.getElementById('avatarBody');const hair=document.getElementById('avatarHair');const hat=document.getElementById('avatarHat');const trophy=document.getElementById('avatarOgTrophy');head.style.background=skin;document.getElementById('armLeft').style.background=skin;document.getElementById('armRight').style.background=skin;body.classList.toggle('pixel-shirt',o.shirt==='pixel');body.style.background=o.shirt==='pixel'?'#222431':'#5572e9';document.querySelectorAll('[data-shirt]').forEach(b=>b.classList.toggle('selected',b.dataset.shirt===(o.shirt==='pixel'?'pixel':'classic')));document.getElementById('hairColor').value=hairColor;document.getElementById('hairStyle').value=o.hairStyle==='long'?'long':'short';hair.style.background=hairColor;hair.classList.toggle('long-hair',o.hairStyle==='long');hair.style.display='block';if(trophy)trophy.remove();const oldPumpkin=document.getElementById('avatarPumpkinHat');if(oldPumpkin)oldPumpkin.remove();hat.classList.remove('neon-catalog-hat');if(o.hat==='classic'||o.hat==='neon'){hat.style.display='block';if(o.hat==='neon')hat.classList.add('neon-catalog-hat');}else{hat.style.display='none'}if(o.hat==='pumpkin'){const el=document.createElement('div');el.id='avatarPumpkinHat';el.className='avatar-pumpkin-hat';el.innerHTML=catalogAvatarMarkup({type:'hat',look:'pumpkin'});document.getElementById('avatarPreview').appendChild(el)}if(o.hat==='og'){const el=document.createElement('div');el.id='avatarOgTrophy';el.className='avatar-og-trophy';el.innerHTML='<div class="catalog-og-trophy"><div class="catalog-og-cup">og</div><div class="catalog-og-stem"></div><div class="catalog-og-base"></div></div>';document.getElementById('avatarPreview').appendChild(el)}wearingHat=o.hat==='classic'||o.hat==='neon'||o.hat==='og'||o.hat==='pumpkin';const toggle=document.getElementById('hatToggle');toggle.textContent=wearingHat?'Remove item':'Wear item';toggle.classList.toggle('light',wearingHat);toggle.classList.toggle('primary',!wearingHat);const pic=document.getElementById('profileAvatarPicture');if(pic){pic.classList.remove('neon','og','no-hat');if(o.hat==='none'||!o.hat)pic.classList.add('no-hat');else if(o.hat==='neon')pic.classList.add('neon');else if(o.hat==='og')pic.classList.add('og');const ph=pic.querySelector('.profile-avatar-hair');if(ph){ph.style.background=hairColor;ph.classList.toggle('long-hair',o.hairStyle==='long')}pic.querySelector('.profile-avatar-head').style.background=skin}updateProfilePreview(currentUser);}
+
+function coinCounterMarkup(){
+  return '<div id="headerCoinCounter" class="header-coin-counter" title="Your BlockWorld coin balance" aria-live="polite">'+
+    '<svg class="bw-coin-icon" viewBox="0 0 40 40" role="img" aria-label="BlockWorld Tee logo coin">'+
+    '<defs><linearGradient id="bwCoinFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".38" stop-color="#ffffff"/><stop offset=".39" stop-color="#ffcf4a"/><stop offset=".53" stop-color="#ffcf4a"/><stop offset=".54" stop-color="#ff5da8"/><stop offset=".68" stop-color="#ff5da8"/><stop offset=".69" stop-color="#7cf5e8"/><stop offset="1" stop-color="#7cf5e8"/></linearGradient></defs>'+
+    '<circle cx="20" cy="20" r="18" fill="#252044"/><circle cx="19" cy="19" r="15.5" fill="#6b35d5" stroke="#252044" stroke-width="1.5"/>'+
+    '<path d="M12 10h10c6 0 8 7 3 10 5 3 2 9-4 9H12z" fill="url(#bwCoinFace)" stroke="#252044" stroke-width="1.5" stroke-linejoin="round"/>'+
+    '<path d="M15 13h6c3 0 4 4 1 5h-7zm0 8h7c3 0 3 5 0 5h-7z" fill="#6b35d5" stroke="#ffffff" stroke-width=".6"/>'+
+    '<path d="M25 11h3v18h-3z" fill="#ffcf4a" stroke="#252044" stroke-width=".8"/></svg>'+
+    '<span id="headerCoinBalance">0</span></div>';
+}
+function updateUserActions(){
+  if(!signedInAs){topActions.innerHTML='<button class="btn outline" data-page="login">Log in</button><button class="btn primary" data-page="signup">Sign up</button>';topActions.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));return}
+  topActions.innerHTML='<span class="user-chip" style="display:block">'+escapeText(currentUser?.displayName||signedInAs)+'</span>'+coinCounterMarkup()+'<button class="btn outline" id="logoutBtn">Log out</button>';
+  document.getElementById('logoutBtn').onclick=async()=>{try{await fetch('/api/logout',{method:'POST',credentials:'same-origin'})}catch(_){}signedInAs='';currentUser=null;updateUserActions();updateProfileForm();toast('You are logged out.')};
+  refreshHeaderCoinCounter();
+  if(document.getElementById('catalog')?.classList.contains('active')) loadCatalog();
+}
+function updateProfileForm(){
+  const signedOut=document.getElementById('profileSignedOut');const form=document.getElementById('profileForm');const preview=document.getElementById('profilePreview');
+  signedOut.style.display=currentUser?'none':'block';form.querySelectorAll('input,textarea,button').forEach(el=>el.disabled=!currentUser);preview.style.display=currentUser?'block':'none';
+  document.getElementById('changeUsernameForm').querySelectorAll('input,button').forEach(el=>el.disabled=!currentUser);if(currentUser){document.getElementById('newUsername').value=currentUser.username||'';document.getElementById('profileDisplayName').value=currentUser.displayName||currentUser.username||'';document.getElementById('profileBio').value=currentUser.bio||'';updateProfilePreview(currentUser)}else{document.getElementById('profileDisplayName').value='';document.getElementById('profileBio').value='';document.getElementById('bioCount').textContent='0'}
+}
+function updateProfilePreview(user){
+  const username=user.username||'';const displayName=user.displayName||username;const bio=user.bio||'';
+  const profilePic=document.getElementById('profileAvatarPicture');if(profilePic){const profileHair=profilePic.querySelector('.profile-avatar-hair');const studioHair=document.getElementById('avatarHair');const hairColorControl=document.getElementById('hairColor');const hairStyleControl=document.getElementById('hairStyle');if(profileHair){profileHair.style.background=(hairColorControl&&hairColorControl.value)||'#473026';profileHair.classList.toggle('long-hair',!!(hairStyleControl&&hairStyleControl.value==='long'))}profilePic.classList.remove('neon','og','no-hat');const avatarHat=document.getElementById('avatarHat');const ogTrophy=document.getElementById('avatarOgTrophy');if(ogTrophy)profilePic.classList.add('og');else if(avatarHat&&avatarHat.style.display!=='none'){if(avatarHat.classList.contains('neon-catalog-hat'))profilePic.classList.add('neon')}else profilePic.classList.add('no-hat');const avatarHead=document.getElementById('avatarHead');if(avatarHead)profilePic.querySelector('.profile-avatar-head').style.background=avatarHead.style.background||'#ffd83d';}document.getElementById('previewDisplayName').textContent=displayName;document.getElementById('previewUsername').textContent='@'+username;document.getElementById('previewBio').textContent=bio||'This player has not added a bio yet.';document.getElementById('bioCount').textContent=String((document.getElementById('profileBio').value||'').length);
+  const date=user.createdAt?new Date(user.createdAt):null;document.getElementById('previewJoined').textContent=date&&!Number.isNaN(date.getTime())?'Joined '+date.toLocaleDateString(undefined,{month:'long',year:'numeric'}):'';
+}
+async function refreshProfilePage(){
+  if(!currentUser){updateProfileForm();return}
+  try{const response=await fetch('/api/me',{credentials:'same-origin'});const data=await response.json();if(response.ok&&data.user){currentUser=data.user;signedInAs=data.user.username;updateUserActions();updateProfileForm()}}
+  catch(_){toast('Could not refresh your profile right now.')}
+}
+
+let currencyCountdownTimer = null;
+let currencyNextClaimAt = null;
+function formatCountdown(ms) {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
+  return [hours, minutes, seconds].map(n => String(n).padStart(2, '0')).join(':');
+}
+function renderCurrencyCountdown() {
+  const countdown = document.getElementById('currencyCountdown');
+  const button = document.getElementById('claimCurrencyButton');
+  if (!currentUser) {
+    countdown.textContent = '';
+    button.disabled = true;
+    return;
+  }
+  if (!currencyNextClaimAt || Date.now() >= new Date(currencyNextClaimAt).getTime()) {
+    countdown.textContent = 'Your hourly reward is ready!';
+    button.disabled = false;
+  } else {
+    countdown.textContent = 'Next reward in ' + formatCountdown(new Date(currencyNextClaimAt).getTime() - Date.now());
+    button.disabled = true;
+  }
+}
+async function refreshHeaderCoinCounter() {
+  const counter = document.getElementById('headerCoinCounter');
+  const balance = document.getElementById('headerCoinBalance');
+  if (!counter || !balance) return;
+  if (!currentUser) { counter.style.display = 'none'; return; }
+  try {
+    const response = await fetch('/api/currency', { credentials: 'same-origin' });
+    if (!response.ok) { counter.style.display = 'none'; return; }
+    const data = await response.json();
+    balance.textContent = Number(data.balance).toLocaleString();
+    counter.style.display = 'flex';
+  } catch (_) { counter.style.display = 'none'; }
+}
+
+async function refreshCurrencyPage() {
+  refreshHeaderCoinCounter();
+  const balance = document.getElementById('currencyBalance');
+  const status = document.getElementById('currencyStatus');
+  const button = document.getElementById('claimCurrencyButton');
+  if (!currentUser) {
+    balance.querySelector('span').textContent = '—';
+    status.textContent = 'Log in to view your wallet and claim rewards.';
+    button.disabled = true;
+    document.getElementById('currencyCountdown').textContent = '';
+    return;
+  }
+  status.textContent = 'Loading your wallet…';
+  try {
+    const response = await fetch('/api/currency', { credentials: 'same-origin' });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Could not load your wallet.');
+    balance.querySelector('span').textContent = Number(data.balance).toLocaleString();
+    status.textContent = data.canClaim ? 'Your hourly reward is ready to claim!' : 'You have already claimed this hour’s reward.';
+    currencyNextClaimAt = data.nextClaimAt;
+    await refreshHeaderCoinCounter();
+    renderCurrencyCountdown();
+    if (currencyCountdownTimer) clearInterval(currencyCountdownTimer);
+    currencyCountdownTimer = setInterval(renderCurrencyCountdown, 1000);
+  } catch (error) {
+    status.textContent = error.message;
+    button.disabled = true;
+  }
+}
+document.getElementById('claimCurrencyButton').addEventListener('click', async () => {
+  const button = document.getElementById('claimCurrencyButton');
+  const status = document.getElementById('currencyStatus');
+  button.disabled = true;
+  button.textContent = 'Claiming…';
+  try {
+    const response = await fetch('/api/currency/claim', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: '{}'
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Could not claim your reward.');
+    document.getElementById('currencyBalance').querySelector('span').textContent = Number(data.balance).toLocaleString();
+    status.textContent = 'You received ' + data.reward + ' coins! 🎉';
+    currencyNextClaimAt = data.nextClaimAt;
+    await refreshHeaderCoinCounter();
+    renderCurrencyCountdown();
+  } catch (error) {
+    status.textContent = error.message;
+    await refreshCurrencyPage();
+  } finally {
+    button.textContent = 'Claim hourly reward';
+    renderCurrencyCountdown();
+  }
+});
+
+document.getElementById('profileBio').addEventListener('input',()=>{document.getElementById('bioCount').textContent=String(document.getElementById('profileBio').value.length)});
+document.getElementById('profileForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(!currentUser){toast('Log in to edit your profile.');return}
+  const button=document.getElementById('saveProfileButton');button.disabled=true;button.textContent='Saving…';
+  try{const data=await authRequest('profile',{username:currentUser.username,displayName:document.getElementById('profileDisplayName').value.trim(),bio:document.getElementById('profileBio').value.trim()});currentUser=data.user;signedInAs=data.user.username;updateUserActions();updateProfileForm();toast('Profile saved!')}
+  catch(err){toast(err.message)}finally{button.disabled=false;button.textContent='Save profile'}
+});
+document.getElementById('changeUsernameForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!currentUser)return toast('Log in to change your username.');
+ const username=document.getElementById('newUsername').value.trim();
+ if(username.toLowerCase()===String(currentUser.username||'').toLowerCase())return toast('That is already your username.');
+ if(!window.confirm('Change your username to "'+username+'" for 10,000 coins? This cannot be undone for free.'))return;
+ const button=document.getElementById('changeUsernameButton');button.disabled=true;button.textContent='Changing username…';
+ try{const data=await authRequest('profile/change-username',{username});currentUser=data.user;signedInAs=data.user.username;updateUserActions();updateProfileForm();await refreshHeaderCoinCounter();await refreshCurrencyPage();toast('Username changed! 10,000 coins were spent.');}
+ catch(err){toast(err.message)}finally{button.disabled=false;button.textContent='Change username — 10,000 coins'}
+});
+function publicAvatarMarkup(outfit){
+ const o=outfit&&typeof outfit==='object'?outfit:{};const hat=o.hat||'none';const shirt=o.shirt==='pixel'?'pixel':'classic';const skin=/^#[0-9a-fA-F]{6}$/.test(o.skinColor||'')?o.skinColor:'#ffd83d';const hairColor=/^#[0-9a-fA-F]{6}$/.test(o.hairColor||'')?o.hairColor:'#473026';const hairStyle=o.hairStyle==='long'?'long-hair':'';
+ const hatMarkup=hat==='og'?'<div class="avatar-og-trophy"><div class="catalog-og-trophy"><div class="catalog-og-cup">og</div><div class="catalog-og-stem"></div><div class="catalog-og-base"></div></div></div>':hat==='pumpkin'?'<div class="avatar-pumpkin-hat"><div class="catalog-pumpkin-mask"><svg viewBox="0 0 136 120" width="100%" height="100%" aria-label="Jack-O-Lantern pumpkin mask"><path d="M48 1 Q68 -3 88 1 L87 18 L49 18 Z" fill="#4b7b27" stroke="#252044" stroke-width="3"/><path d="M25 45 L43 15 L61 45 Z" fill="#ffe923"/><path d="M75 45 L93 15 L111 45 Z" fill="#ffe923"/><path d="M54 68 L68 45 L82 68 Z" fill="#ffe923"/><path d="M15 70 Q27 82 43 87 Q57 92 68 91 Q82 92 96 86 Q111 80 121 68 L116 83 Q108 101 91 106 Q77 111 68 111 Q48 109 32 101 Q19 91 15 70 Z" fill="#ffe923"/><path d="M43 82 L43 96 L55 96 L55 86 Z M83 85 L83 97 L96 94 L96 80 Z M63 99 L63 109 L75 109 L75 99 Z" fill="#d9560d"/></svg></div></div>': '<div class="avatar-hat '+(hat==='neon'?'neon-catalog-hat':'')+'" style="display:'+(hat==='classic'||hat==='neon'?'block':'none')+'"><div class="crown"></div><div class="band"></div><div class="brim"></div></div>';
+ return '<div class="avatar public-avatar-model"><div class="avatar-hair '+hairStyle+'" style="background:'+hairColor+'"></div>'+hatMarkup+'<div class="avatar-head" style="background:'+skin+'"><div class="avatar-face"><div class="avatar-eyes"><i></i><i></i></div><div class="avatar-mouth"></div></div></div><div class="avatar-arm left" style="background:'+skin+'"></div><div class="avatar-arm right" style="background:'+skin+'"></div><div class="avatar-body '+(shirt==='pixel'?'pixel-shirt':'')+'" style="background:'+(shirt==='pixel'?'#222431':'#5572e9')+'"><span class="avatar-shirt-logo"><svg class="bw-brand-logo" viewBox="0 0 40 40"><rect x="3" y="3" width="31" height="31" rx="10" fill="#fff" stroke="#252044" stroke-width="2"/><path d="M12 8h10c6 0 8 7 3 10 5 3 2 9-4 9H12z" fill="#ff5da8" stroke="#252044" stroke-width="1.5"/><path d="M15 11h6c3 0 4 4 1 5h-7zm0 8h7c3 0 3 5 0 5h-7z" fill="#6b35d5" stroke="#fff" stroke-width=".6"/></svg></span></div><div class="avatar-leg left"></div><div class="avatar-leg right"></div></div>';
+}
+function publicWornItems(outfit){
+ const o=outfit&&typeof outfit==='object'?outfit:{};
+ const items=[];
+ const hairColor=/^#[0-9a-fA-F]{6}$/.test(o.hairColor||'')?o.hairColor:'#473026';
+ const hairThumb='<div class="worn-hair-thumb '+(o.hairStyle==='long'?'long':'short')+'" style="--hair-color:'+hairColor+'"><span></span></div>';
+ items.push([hairThumb,o.hairStyle==='long'?'Long hair':'Short hair','Hair color '+hairColor]);
+ if(o.hat==='classic')items.push(['<div class="mini-hat" aria-label="Classic black top hat"></div>','hat','Classic black top hat','classic']);
+ if(o.hat==='neon')items.push([catalogAvatarMarkup({type:'hat',look:'crown'}),'Neon Dream Top Hat','A bright neon top hat accessory for standing out in every world.','neon-crown']);
+ if(o.hat==='pumpkin')items.push([catalogAvatarMarkup({type:'hat',look:'pumpkin'}),'Jack-O-Lantern','Happy Halloween 2026! Available until November 1, 2026. Stay tuned for more seasonal hats! :D','pumpkin']);
+ if(o.hat==='og')items.push([catalogAvatarMarkup({type:'trophy'}),'og','belongs to the og players of BlockWorld.','og']);
+ const shirtThumb=o.shirt==='pixel'
+   ?'<span class="shirt-thumb pixel-thumb"><i class="pixel-mark"></i></span>'
+   :'<span class=\"shirt-thumb classic-thumb\"><i class=\"shirt-mark\"><svg class=\"bw-brand-logo\" viewBox=\"0 0 40 40\" role=\"img\" aria-label=\"BlockWorld logo\"><defs><linearGradient id=\"bwBrandGrad\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffffff\"/><stop offset=\".38\" stop-color=\"#ffffff\"/><stop offset=\".39\" stop-color=\"#ffcf4a\"/><stop offset=\".53\" stop-color=\"#ffcf4a\"/><stop offset=\".54\" stop-color=\"#ff5da8\"/><stop offset=\".68\" stop-color=\"#ff5da8\"/><stop offset=\".69\" stop-color=\"#7cf5e8\"/><stop offset=\"1\" stop-color=\"#7cf5e8\"/></linearGradient></defs><g transform=\"rotate(-8 20 20)\"><rect x=\"4\" y=\"4\" width=\"32\" height=\"32\" rx=\"10\" fill=\"#ffcf4a\"/><rect x=\"3\" y=\"3\" width=\"31\" height=\"31\" rx=\"10\" fill=\"#ffffff\" stroke=\"#252044\" stroke-width=\"2\"/><path d=\"M12 8h10c6 0 8 7 3 10 5 3 2 9-4 9H12z\" fill=\"url(#bwBrandGrad)\" stroke=\"#252044\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M15 11h6c3 0 4 4 1 5h-7zm0 8h7c3 0 3 5 0 5h-7z\" fill=\"#6b35d5\" stroke=\"#ffffff\" stroke-width=\".6\"/><path d=\"M25 9h3v18h-3z\" fill=\"#ffcf4a\" stroke=\"#252044\" stroke-width=\".8\"/></g></svg></i></span>';
+ items.push([shirtThumb,o.shirt==='pixel'?'Pixel Pop Tee':'BlockWorld Tee','Shirt']);
+ return items.map(x=>'<div class="public-worn-item '+(x[3]?'public-worn-hat':'')+'" '+(x[3]?'role="button" tabindex="0" data-profile-hat="'+escapeText(x[3])+'" title="View hat details"':'')+'><div class="public-worn-icon artwork">'+x[0]+'</div><div><strong>'+escapeText(x[1])+'</strong><div style="font-size:12px;color:var(--muted);margin-top:3px">'+escapeText(x[2])+'</div></div>'+(x[3]?'<span class="profile-hat-view">View ↗</span>':'')+'</div>').join('');
+}
+document.getElementById('findProfileForm').addEventListener('submit',async e=>{
+ e.preventDefault();const username=document.getElementById('findUsername').value.trim();const result=document.getElementById('publicProfileResult');result.innerHTML='<div class="notice">Searching…</div>';
+ try{const response=await fetch('/api/profile/'+encodeURIComponent(username));const data=await response.json();if(!response.ok)throw new Error(data.error||'Could not find that player.');const p=data.profile;const date=p.createdAt?new Date(p.createdAt):null;const joined=date&&!Number.isNaN(date.getTime())?'Joined '+date.toLocaleDateString(undefined,{month:'long',year:'numeric'}):'';const outfit=p.outfit||{};result.innerHTML='<div style="padding:18px;border:1px solid var(--line);border-radius:14px;background:#fafbff"><div style="display:flex;align-items:center;gap:13px"><div class="profile-avatar" aria-label="Player avatar profile picture"><div class="profile-avatar-hair"></div><div class="profile-avatar-hat"></div><div class="profile-avatar-head"><div class="profile-avatar-eyes"><i></i><i></i></div><div class="profile-avatar-mouth"></div></div></div><div><div style="font-weight:900;font-size:18px">'+escapeText(p.displayName||p.username)+'</div><div style="color:var(--muted);font-size:13px;margin-top:3px">@'+escapeText(p.username)+'</div></div></div><p style="font-size:14px;line-height:1.6;white-space:pre-wrap;margin:15px 0 0;color:#454b60">'+escapeText(p.bio||'This player has not added a bio yet.')+'</p><div class="notice">'+escapeText(joined)+'</div><button class="btn primary" type="button" id="viewFullAvatarBtn" style="margin-top:14px">View full avatar &amp; worn items</button><div id="fullPublicAvatar" style="display:none"><div class="public-avatar-layout"><div><h3 style="margin:0 0 10px">Full avatar</h3><div class="public-avatar-stage">'+publicAvatarMarkup(outfit)+'</div></div><div><h3 style="margin:0 0 10px">Currently wearing</h3><div class="public-worn-list">'+publicWornItems(outfit)+'</div></div></div></div></div>';const publicProfilePic=result.querySelector('.profile-avatar');if(publicProfilePic){publicProfilePic.classList.remove('neon','og','no-hat');if(outfit.hat==='neon')publicProfilePic.classList.add('neon');else if(outfit.hat==='og')publicProfilePic.classList.add('og');else if(outfit.hat==='pumpkin'){publicProfilePic.classList.add('pumpkin');const mini=publicProfilePic.querySelector('.profile-avatar-hat');if(mini)mini.innerHTML='<svg viewBox="0 0 136 120" aria-label="Jack-O-Lantern"><ellipse cx="68" cy="64" rx="57" ry="51" fill="#ff8b1e" stroke="#6b2a12" stroke-width="5"/><rect x="52" y="3" width="32" height="16" fill="#4b7b27" stroke="#252044" stroke-width="4"/><path d="M28 52 L43 25 L58 52 Z M78 52 L93 25 L108 52 Z M54 70 L68 49 L82 70 Z" fill="#ffe923"/><path d="M20 73 Q68 111 116 73 L106 91 L92 98 L81 94 L81 104 L58 104 L58 94 L45 98 L30 90 Z" fill="#ffe923"/><path d="M43 84v12h10V86 M83 86v10h10V82 M63 98v8h10v-8" fill="#d9560d"/></svg>';}else if(outfit.hat!=='classic')publicProfilePic.classList.add('no-hat');const publicHead=publicProfilePic.querySelector('.profile-avatar-head');if(publicHead&&/^#[0-9a-fA-F]{6}$/.test(outfit.skinColor||''))publicHead.style.background=outfit.skinColor;}const publicProfileHair=result.querySelector('.profile-avatar-hair');if(publicProfileHair){publicProfileHair.style.background=/^#[0-9a-fA-F]{6}$/.test(outfit.hairColor||'')?outfit.hairColor:'#473026';publicProfileHair.classList.toggle('long-hair',outfit.hairStyle==='long')}document.getElementById('viewFullAvatarBtn').addEventListener('click',()=>{const panel=document.getElementById('fullPublicAvatar');const opening=panel.style.display==='none';panel.style.display=opening?'block':'none';document.getElementById('viewFullAvatarBtn').textContent=opening?'Hide full avatar':'View full avatar & worn items'});
+ }catch(err){result.innerHTML='<div class="notice">'+escapeText(err.message)+'</div>'}
+});
+
+
+// Clicking a hat in a public profile opens the same item-preview modal used by the catalog.
+document.addEventListener('click',e=>{const card=e.target.closest('[data-profile-hat]');if(!card)return;const id=card.dataset.profileHat;const item=catalogItems.find(x=>x.id===id);if(item){openCatalogItem(id);return;}if(id==='classic'){openProfileHatOffsale({id:'classic',name:'hat',description:'A classic all-black top hat designed to fit neatly around your avatar’s head.'});}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-profile-hat]')){e.preventDefault();e.target.click();}});
+function openProfileHatOffsale(item){selectedCatalogItem=null;document.getElementById('catalogModalName').textContent=item.name;document.getElementById('catalogModalDescription').textContent=item.description;document.getElementById('catalogModalSaleTag').style.display='none';document.getElementById('catalogModalPrice').textContent='OFFSALE';document.getElementById('catalogModalOldPrice').textContent='';document.getElementById('catalogAvatarPreview').innerHTML='<svg class="profile-classic-hat-svg" viewBox="0 0 64 64" role="img" aria-label="Black top hat thumbnail"><ellipse cx="32" cy="49" rx="27" ry="7" fill="#080808" stroke="#252044" stroke-width="2.5"/><path d="M19 46V18Q19 10 27 10H37Q45 10 45 18V46Z" fill="#080808" stroke="#252044" stroke-width="2.5"/><path d="M19 38H45V44H19Z" fill="#080808" stroke="#252044" stroke-width="1.5"/><ellipse cx="32" cy="47" rx="27" ry="7" fill="#080808" stroke="#252044" stroke-width="2.5"/></svg>';document.getElementById('catalogModalStatus').textContent='This item is offsale and is not available in the catalog.';document.getElementById('catalogBuyButton').style.display='none';document.getElementById('catalogModalBackdrop').classList.add('open');}
+
+const catalogItems = [
+ {id:'neon-crown',name:'Neon Dream Top Hat',description:'A bright neon top hat accessory for standing out in every world.',price:349,originalPrice:500,type:'hat',look:'crown',onSale:true},
+ {id:'og',name:'og',description:'belongs to the og players of BlockWorld.',price:650,type:'trophy',look:'trophy'},
+ {id:'pumpkin',name:'Jack-O-Lantern',description:'Happy Halloween 2026! Available until November 1, 2026. Stay tuned for more seasonal hats! :D',price:100,type:'hat',look:'pumpkin',onSale:true}
+];
+let catalogOwned = new Set();
+let selectedCatalogItem = null;
+function catalogAvatarMarkup(item){
+ if(item.type==='trophy') return '<div class="catalog-item-only"><div class="catalog-og-trophy"><div class="catalog-og-cup">og</div><div class="catalog-og-stem"></div><div class="catalog-og-base"></div></div></div>';
+ const hat=item.type==='hat';
+ if(hat && item.look==='pumpkin') return '<div class="catalog-item-only catalog-hat-only"><div class="catalog-pumpkin-mask"><svg viewBox="0 0 136 120" width="100%" height="100%" style="position:absolute;inset:0;overflow:visible" aria-label="Jack-O-Lantern pumpkin face"><path d="M48 1 Q68 -3 88 1 L87 18 L49 18 Z" fill="#4b7b27" stroke="#252044" stroke-width="3"/><path d="M25 45 L43 15 L61 45 Z" fill="#ffe923"/><path d="M75 45 L93 15 L111 45 Z" fill="#ffe923"/><path d="M54 68 L68 45 L82 68 Z" fill="#ffe923"/><path d="M15 70 Q27 82 43 87 Q57 92 68 91 Q82 92 96 86 Q111 80 121 68 L116 83 Q108 101 91 106 Q77 111 68 111 Q48 109 32 101 Q19 91 15 70 Z" fill="#ffe923"/><path d="M43 82 L43 96 L55 96 L55 86 Z" fill="#d9560d"/><path d="M83 85 L83 97 L96 94 L96 80 Z" fill="#d9560d"/><path d="M63 99 L63 109 L75 109 L75 99 Z" fill="#d9560d"/></svg></div></div>';
+ if(hat) return '<div class="catalog-item-only catalog-hat-only"><div class="catalog-top-hat"><div class="catalog-hat-crown"></div><div class="catalog-hat-band"></div><div class="catalog-hat-brim"></div></div></div>';
+ return '<div class="catalog-item-only"><div class="catalog-shirt-only" style="background:'+item.color+'"><span class="avatar-shirt-logo"><svg class="bw-brand-logo" viewBox="0 0 40 40" aria-label="BlockWorld logo"><rect x="3" y="3" width="31" height="31" rx="10" fill="#fff" stroke="#252044" stroke-width="2"/><path d="M12 8h10c6 0 8 7 3 10 5 3 2 9-4 9H12z" fill="#ff5da8" stroke="#252044" stroke-width="1.5"/><path d="M15 11h6c3 0 4 4 1 5h-7zm0 8h7c3 0 3 5 0 5h-7z" fill="#6b35d5" stroke="#fff" stroke-width=".6"/></svg></span></div></div>';
+}
+document.addEventListener('click',function(e){const card=e.target.closest('#catalogGrid [data-catalog-item]');if(card){e.preventDefault();openCatalogItem(card.getAttribute('data-catalog-item'));}});
+function renderCatalog(){
+ const grid=document.getElementById('catalogGrid'); if(!grid)return;
+ grid.innerHTML=catalogItems.map(item=>'<button type="button" class="catalog-card" data-catalog-item="'+item.id+'" aria-label="View '+escapeText(item.name)+' details"><div class="catalog-art">'+(item.onSale?'<span class="sale-tag">SALE</span>':'')+catalogAvatarMarkup(item)+'</div><div class="catalog-card-copy"><strong>'+escapeText(item.name)+'</strong><p>'+escapeText(item.description)+'</p><div class="catalog-price"><span><span class="price-now">'+item.price+' coins</span>'+(item.originalPrice?'<span class="price-old">'+item.originalPrice+' coins</span>':'')+'</span><span class="coin-small">'+(catalogOwned.has(item.id)?'OWNED':'VIEW ITEM ↗')+'</span></div></div></button>').join('');
+}
+async function fetchCatalogOwnership(){
+ if(!currentUser){catalogOwned=new Set();return}
+ try{const r=await fetch('/api/catalog/owned',{credentials:'same-origin'});if(r.ok){const d=await r.json();catalogOwned=new Set(d.items||[])}}
+ catch(_){}
+}
+async function loadCatalog(){ await fetchCatalogOwnership(); renderCatalog(); }
+async function loadCatalogInventoryForStudio(){
+ await fetchCatalogOwnership();
+ const container=document.getElementById('ownedCatalogAccessories'); if(!container)return;
+ const ownedCatalogItems=catalogItems.filter(item=>catalogOwned.has(item.id));
+ container.innerHTML=ownedCatalogItems.map(item=>'<div class="item-card owned-catalog-item" style="margin-top:10px"><div class="item-preview">'+catalogAvatarMarkup(item)+'</div><div class="item-details"><strong>'+escapeText(item.name)+'</strong><small>Owned catalog item</small></div><button class="btn primary" type="button" data-wear-catalog="'+item.id+'">Wear item</button></div>').join('');
+ container.querySelectorAll('[data-wear-catalog]').forEach(button=>button.addEventListener('click',()=>toggleCatalogWear(button.dataset.wearCatalog,button)));
+}
+function toggleCatalogWear(itemId,button){
+ const avatarHat=document.getElementById('avatarHat');
+ const preview=document.getElementById('avatarPreview');
+ const pumpkin=document.getElementById('avatarPumpkinHat');
+ const isWearing=button.dataset.wearing==='true';
+ if(isWearing){const trophy=document.getElementById('avatarOgTrophy');if(trophy)trophy.remove();if(pumpkin)pumpkin.remove();avatarHat.style.display='none';avatarHat.classList.remove('neon-catalog-hat');button.dataset.wearing='false';button.textContent='Wear item';button.classList.add('primary');button.classList.remove('light');if(currentUser){updateProfilePreview(currentUser);saveAvatarOutfit()}return}
+ document.getElementById('avatarHair').style.display='block';
+ const oldTrophy=document.getElementById('avatarOgTrophy');if(oldTrophy)oldTrophy.remove();if(pumpkin)pumpkin.remove();avatarHat.classList.remove('neon-catalog-hat');avatarHat.style.display='none';
+ if(itemId==='og'){const el=document.createElement('div');el.id='avatarOgTrophy';el.className='avatar-og-trophy';el.innerHTML='<div class="catalog-og-trophy"><div class="catalog-og-cup">og</div><div class="catalog-og-stem"></div><div class="catalog-og-base"></div></div>';preview.appendChild(el);}
+ else if(itemId==='pumpkin'){const el=document.createElement('div');el.id='avatarPumpkinHat';el.className='avatar-pumpkin-hat';el.innerHTML=catalogAvatarMarkup({type:'hat',look:'pumpkin'});preview.appendChild(el);}
+ else {avatarHat.style.display='block';avatarHat.classList.add('neon-catalog-hat');}
+ button.dataset.wearing='true';button.textContent='Remove item';button.classList.remove('primary');button.classList.add('light');if(currentUser){updateProfilePreview(currentUser);saveAvatarOutfit()}
+}
+function openCatalogItem(id){
+ const item=catalogItems.find(x=>x.id===id);if(!item)return;selectedCatalogItem=item;
+ document.getElementById('catalogModalName').textContent=item.name;document.getElementById('catalogModalDescription').textContent=item.description;
+ const saleTag=document.getElementById('catalogModalSaleTag');if(saleTag)saleTag.style.display=item.onSale?'inline-block':'none';
+ document.getElementById('catalogModalPrice').textContent=item.price.toLocaleString()+' coins';document.getElementById('catalogModalOldPrice').textContent=item.onSale&&item.originalPrice?item.originalPrice.toLocaleString()+' coins':'';
+ document.getElementById('catalogAvatarPreview').innerHTML=catalogAvatarMarkup(item);const owned=catalogOwned.has(item.id);
+ document.getElementById('catalogModalStatus').textContent=item.onSale===false?'OFFSALE — this item is not available to buy.':(owned?'You already own this item.':'Preview the item above, then purchase it with your coins.');
+ const buy=document.getElementById('catalogBuyButton');buy.style.display=item.onSale===false?'none':'block';buy.textContent=owned?'Already owned':'Buy for '+item.price.toLocaleString()+' coins';buy.disabled=owned;buy.classList.toggle('light',owned);buy.classList.toggle('primary',!owned);
+ document.getElementById('catalogModalBackdrop').classList.add('open');
+}
+function closeCatalogModal(){document.getElementById('catalogModalBackdrop').classList.remove('open')}
+document.getElementById('catalogClose').addEventListener('click',closeCatalogModal);
+document.getElementById('catalogModalBackdrop').addEventListener('click',e=>{if(e.target.id==='catalogModalBackdrop')closeCatalogModal()});
+document.getElementById('catalogRefresh').addEventListener('click',loadCatalog);
+document.getElementById('catalogBuyButton').addEventListener('click',async()=>{
+ if(!selectedCatalogItem)return;if(!currentUser){closeCatalogModal();toast('Please log in to buy items.');showPage('login');return}
+ const btn=document.getElementById('catalogBuyButton');btn.disabled=true;btn.textContent='Purchasing…';
+ try{const r=await fetch('/api/catalog/purchase',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({itemId:selectedCatalogItem.id})});const data=await r.json();if(!r.ok)throw new Error(data.error||'Purchase failed.');catalogOwned.add(selectedCatalogItem.id);document.getElementById('catalogModalStatus').textContent='Purchase successful! This item is now in your inventory.';btn.textContent='Owned';document.getElementById('headerCoinBalance').textContent=Number(data.balance).toLocaleString();renderCatalog();loadCatalogInventoryForStudio();toast('Purchased '+selectedCatalogItem.name+'!');}
+ catch(err){btn.disabled=false;btn.textContent='Buy for '+selectedCatalogItem.price.toLocaleString()+' coins';toast(err.message)}
+});
+
+function escapeText(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+let outfitSaveTimer=null;
+function saveAvatarOutfit(){if(!currentUser)return;clearTimeout(outfitSaveTimer);outfitSaveTimer=setTimeout(async()=>{const head=document.getElementById('avatarHead');const body=document.getElementById('avatarBody');const hatEl=document.getElementById('avatarHat');const trophy=document.getElementById('avatarOgTrophy');const pumpkin=document.getElementById('avatarPumpkinHat');const hat=trophy?'og':(pumpkin?'pumpkin':(hatEl.style.display!=='none'?(hatEl.classList.contains('neon-catalog-hat')?'neon':'classic'):'none'));const hair=document.getElementById('avatarHair');const hairColorInput=document.getElementById('hairColor');const hairStyleInput=document.getElementById('hairStyle');const outfit={skinColor:head.style.background||'#ffd83d',shirt:body.classList.contains('pixel-shirt')?'pixel':'classic',hat,hairColor:(hairColorInput&&hairColorInput.value)||'#473026',hairStyle:(hairStyleInput&&hairStyleInput.value)||'short'};try{await fetch('/api/avatar/outfit',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(outfit),keepalive:true})}catch(_){}} ,100)}
+
+const hairEl=document.getElementById('avatarHair');const hairColorControl=document.getElementById('hairColor');const hairStyleControl=document.getElementById('hairStyle');function applyHairSettings(){if(!hairEl)return;hairEl.style.background=hairColorControl.value;hairEl.classList.toggle('long-hair',hairStyleControl.value==='long');const profileHair=document.querySelector('#profileAvatarPicture .profile-avatar-hair');if(profileHair){profileHair.style.background=hairColorControl.value;profileHair.classList.toggle('long-hair',hairStyleControl.value==='long')}if(currentUser){updateProfilePreview(currentUser);saveAvatarOutfit()}}hairColorControl.addEventListener('input',applyHairSettings);hairStyleControl.addEventListener('change',applyHairSettings);
+document.querySelectorAll('[data-shirt]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-shirt]').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');const body=document.getElementById('avatarBody');body.classList.toggle('pixel-shirt',b.dataset.shirt==='pixel');body.style.background=b.dataset.shirt==='pixel'?'#222431':'#5572e9';if(currentUser){updateProfilePreview(currentUser);saveAvatarOutfit()}}));
+let wearingHat=false;
+document.getElementById('hatToggle').addEventListener('click',()=>{wearingHat=!wearingHat;document.getElementById('avatarHat').style.display=wearingHat?'block':'none';document.getElementById('avatarHair').style.display='block';document.getElementById('hatToggle').textContent=wearingHat?'Remove item':'Wear item';document.getElementById('hatToggle').classList.toggle('light',wearingHat);document.getElementById('hatToggle').classList.toggle('primary',!wearingHat);if(currentUser){updateProfilePreview(currentUser);saveAvatarOutfit()}});
+document.getElementById('resetAvatar').addEventListener('click',()=>{document.getElementById('avatarHead').style.background='#ffd83d';document.getElementById('hairColor').value='#473026';document.getElementById('hairStyle').value='short';document.getElementById('avatarHair').style.background='#473026';document.getElementById('avatarHair').classList.remove('long-hair');document.getElementById('armLeft').style.background='#ffd83d';document.getElementById('armRight').style.background='#ffd83d';document.querySelector('[data-shirt="classic"]').click();wearingHat=false;document.getElementById('avatarHat').style.display='none';document.getElementById('avatarHair').style.display='block';document.getElementById('hatToggle').textContent='Wear item';document.getElementById('hatToggle').classList.remove('light');document.getElementById('hatToggle').classList.add('primary');saveAvatarOutfit();toast('Avatar reset.')});
+</script>
+
+<style>
+/* Jack-O-Lantern worn accessory */
+.avatar-pumpkin-hat{position:absolute;z-index:20;left:0;top:-12px;width:154px;height:136px;transform:none;transform-origin:top center;pointer-events:none;filter:drop-shadow(2px 3px 0 rgba(37,32,68,.18))}.avatar-pumpkin-hat .catalog-pumpkin-mask{transform:none!important}.avatar-pumpkin-hat .catalog-pumpkin-mask>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.avatar-pumpkin-hat .catalog-item-only{position:relative;z-index:1}
+.avatar-pumpkin-hat .catalog-item-only{width:154px;height:136px;min-height:0;display:block;overflow:visible}
+/* Reliable thumbnail for the regular all-black top hat in profile Currently wearing.
+   Draw it directly inside the 48px thumbnail so catalog sizing rules cannot clip it. */
+.public-worn-icon.artwork .profile-classic-hat-thumb{position:relative!important;display:block!important;width:48px!important;height:48px!important;min-height:0!important;overflow:hidden!important;flex:0 0 48px!important;background:#f0f2ff!important}
+.public-worn-icon.artwork .profile-classic-hat-crown{position:absolute!important;display:block!important;left:15px!important;top:7px!important;width:18px!important;height:27px!important;box-sizing:border-box!important;border:2px solid #252044!important;border-radius:5px 5px 1px 1px!important;background:#080808!important}
+.public-worn-icon.artwork .profile-classic-hat-band{position:absolute!important;display:block!important;left:15px!important;top:28px!important;width:18px!important;height:5px!important;box-sizing:border-box!important;border-top:1px solid #252044!important;border-bottom:1px solid #252044!important;background:#080808!important;z-index:2!important}
+.public-worn-icon.artwork .profile-classic-hat-brim{position:absolute!important;display:block!important;left:5px!important;top:32px!important;width:38px!important;height:8px!important;box-sizing:border-box!important;border:2px solid #252044!important;border-radius:50%!important;background:#080808!important}
+</style>
+
+
+<style>
+.public-worn-icon.artwork .profile-classic-hat-svg{display:block!important;width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important;max-width:52px!important;object-fit:contain!important;flex:0 0 52px!important;overflow:visible!important}
+</style>
+
+</body>
+</html>
+<style>
+/* Keep the complete neon hat centered in the owned-item thumbnail. */
+.item-preview .catalog-hat-only{position:relative;width:58px;height:58px;min-height:0;overflow:hidden;display:block}
+.item-preview .catalog-hat-only .catalog-top-hat{position:absolute;left:50%;top:50%;width:170px;height:145px;transform:translate(-50%,-50%) scale(.32);transform-origin:center center;margin:0}
+/* Hair remains visible beneath the hat, with the hat positioned at the top of the head. */
+#avatarHair{z-index:4}
+.avatar-hat.neon-catalog-hat{z-index:5}
+</style>
+
+<style>/* Classic black top hat: match the thumbnail silhouette, with a tall crown and broad oval brim. */ .avatar-hat:not(.neon-catalog-hat){top:-74px;left:18px;width:118px;height:76px}.avatar-hat:not(.neon-catalog-hat) .brim{left:0;bottom:0;width:118px;height:15px;background:#050505;border:4px solid #292d3d;border-radius:50%;box-sizing:border-box}.avatar-hat:not(.neon-catalog-hat) .crown{left:30px;bottom:9px;width:58px;height:65px;background:#050505;border:4px solid #292d3d;border-bottom:0;border-radius:7px 7px 0 0;box-sizing:border-box}.avatar-hat:not(.neon-catalog-hat) .band{left:31px;bottom:13px;width:56px;height:7px;background:#151515;border-top:2px solid #303030;z-index:2;box-sizing:border-box}</style>
+
+<style>
+/* Avatar hair customisation: short is the original hairstyle; long adds side locks. */
+.avatar-hair.long-hair:before,.avatar-hair.long-hair:after{content:"";position:absolute;top:14px;width:17px;height:57px;background:inherit;border:inherit;border-top:0;z-index:-1;box-sizing:border-box}
+.avatar-hair.long-hair:before{left:-5px;border-radius:0 0 7px 10px}
+.avatar-hair.long-hair:after{right:-5px;border-radius:0 0 10px 7px}
+.profile-avatar-hair{position:absolute;z-index:3;left:10px;top:16px;width:38px;height:11px;background:#473026;border:2px solid #282e49;border-radius:6px 6px 2px 2px;box-sizing:border-box;pointer-events:none}
+.profile-avatar-hair.long-hair:before,.profile-avatar-hair.long-hair:after{content:"";position:absolute;top:4px;width:6px;height:18px;background:inherit;border:2px solid #282e49;border-top:0;box-sizing:border-box}
+.profile-avatar-hair.long-hair:before{left:-2px;border-radius:0 0 2px 4px}.profile-avatar-hair.long-hair:after{right:-2px;border-radius:0 0 4px 2px}
+.public-avatar-model .avatar-hair{background:var(--hair-color,#473026)}
+</style>
+
+<style>.catalog-pumpkin-mask:before,.catalog-pumpkin-mask:after{display:none!important}.catalog-pumpkin-mask>svg{pointer-events:none}</style>
+
+<style>
+/* Render Jack-O-Lantern consistently in public full-avatar and profile picture. */
+.avatar.public-avatar-model .avatar-pumpkin-hat{left:0;top:-7px;width:154px;height:136px;z-index:12;display:block;}
+.avatar.public-avatar-model .avatar-pumpkin-hat .catalog-item-only{width:154px;height:136px;}
+.avatar.public-avatar-model .avatar-pumpkin-hat .catalog-pumpkin-mask{width:100%;height:100%;box-sizing:border-box;transform:none!important;}
+.avatar.public-avatar-model .avatar-pumpkin-hat svg{position:absolute;inset:0;width:100%;height:100%;}
+.profile-avatar.pumpkin .profile-avatar-hair,.profile-avatar.pumpkin .profile-avatar-head{display:none}
+.profile-avatar.pumpkin .profile-avatar-hat{display:block;left:0;top:0;width:58px;height:58px;z-index:8}
+.profile-avatar.pumpkin .profile-avatar-hat:before,.profile-avatar.pumpkin .profile-avatar-hat:after{display:none}
+.profile-avatar.pumpkin .profile-avatar-hat svg{width:58px;height:58px;display:block}
+
+/* Keep profile worn-item art identical to Avatar Studio's 58px item previews. */
+.item-preview,
+.public-worn-icon.artwork{
+  width:58px!important;height:58px!important;min-width:58px!important;min-height:58px!important;
+  flex:0 0 58px!important;display:grid!important;place-items:center!important;
+  overflow:hidden!important;position:relative!important;box-sizing:border-box!important;
+}
+.item-preview .catalog-item-only,
+.public-worn-icon.artwork .catalog-item-only{
+  width:58px!important;height:58px!important;min-width:58px!important;min-height:58px!important;
+  display:grid!important;place-items:center!important;position:relative!important;
+  overflow:hidden!important;box-sizing:border-box!important;
+}
+.item-preview .catalog-hat-only,
+.public-worn-icon.artwork .catalog-hat-only{
+  width:58px!important;height:58px!important;min-height:0!important;display:block!important;
+  position:relative!important;overflow:hidden!important;
+}
+.item-preview .catalog-hat-only .catalog-pumpkin-mask,
+.public-worn-icon.artwork .catalog-hat-only .catalog-pumpkin-mask{
+  position:relative!important;width:136px!important;height:120px!important;max-width:none!important;
+  transform:scale(.32)!important;transform-origin:center center!important;flex:none!important;
+}
+.item-preview .catalog-hat-only .catalog-top-hat,
+.public-worn-icon.artwork .catalog-hat-only .catalog-top-hat{
+  position:absolute!important;left:50%!important;top:50%!important;width:170px!important;height:145px!important;
+  transform:translate(-50%,-50%) scale(.32)!important;transform-origin:center center!important;margin:0!important;
+}
+.item-preview .catalog-og-trophy,
+.public-worn-icon.artwork .catalog-og-trophy{
+  position:relative!important;left:auto!important;top:auto!important;width:150px!important;height:150px!important;
+  transform:scale(.38)!important;transform-origin:center center!important;flex:none!important;
+}
+.item-preview .mini-hat,
+.public-worn-icon.artwork .mini-hat{flex:none!important;}
+.public-worn-icon.artwork .shirt-thumb{width:54px!important;height:54px!important;flex:0 0 54px!important;}
+.public-worn-icon.artwork .shirt-thumb .bw-brand-logo{width:100%!important;height:100%!important;display:block!important;}
+
+</style>
