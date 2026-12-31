@@ -354,7 +354,6 @@ app.post('/api/profile/change-username', async (req, res) => {
 const CATALOG_ITEMS = {
   'blockworld-tee': { name: 'BlockWorld Tee', price: 99 },
   'neon-crown': { name: 'Neon Dream Top Hat', price: 349 },
-  'pumpkin': { name: 'Jack-O-Lantern', price: 100 },
   'og': { name: 'og', price: 650 }
 };
 app.post('/api/avatar/outfit', async (req, res) => {
@@ -365,9 +364,14 @@ app.post('/api/avatar/outfit', async (req, res) => {
     skinColor: /^#[0-9a-fA-F]{6}$/.test(body.skinColor || '') ? body.skinColor : '#ffd83d',
     shirt: body.shirt === 'pixel' ? 'pixel' : 'classic',
     hat: ['none','classic','neon','og','pumpkin'].includes(body.hat) ? body.hat : 'none',
+    hats: Array.isArray(body.hats) ? [...new Set(body.hats.filter(id => ['classic','neon-crown','og','pumpkin'].includes(id)))].slice(0, 2) : (['none','classic','neon','og','pumpkin'].includes(body.hat) && body.hat !== 'none' ? [body.hat === 'neon' ? 'neon-crown' : body.hat] : []),
     hairColor: /^#[0-9a-fA-F]{6}$/.test(body.hairColor || '') ? body.hairColor : '#473026',
     hairStyle: body.hairStyle === 'long' ? 'long' : 'short'
   };
+  if (Array.isArray(body.hats)) {
+    const first = outfit.hats[0];
+    outfit.hat = !first ? 'none' : first === 'neon-crown' ? 'neon' : first;
+  }
   try {
     await pool.query('UPDATE users SET avatar_outfit = $1::jsonb WHERE id = $2', [JSON.stringify(outfit), req.session.userId]);
     return res.json({ success: true, outfit });

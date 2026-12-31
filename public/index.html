@@ -128,7 +128,7 @@
     <section class="panel">
       <div class="avatar-stage"><div class="stage-grid"></div><div class="avatar" id="avatarPreview">
         <div class="avatar-hair" id="avatarHair"></div>
-        <div class="avatar-hat" id="avatarHat"><div class="crown"></div><div class="band"></div><div class="brim"></div></div>
+        <div class="avatar-hat-stack" id="avatarHatStack" aria-label="Equipped hats"></div>
         <div class="avatar-head" id="avatarHead"><div class="avatar-face"><div class="avatar-eyes"><i></i><i></i></div><div class="avatar-mouth"></div></div></div>
         <div class="avatar-arm left" id="armLeft"></div><div class="avatar-arm right" id="armRight"></div>
         <div class="avatar-body" id="avatarBody"><span class="avatar-shirt-logo"><svg class="bw-brand-logo" viewBox="0 0 40 40" role="img" aria-label="BlockWorld Tee logo"><defs><linearGradient id="bwAvatarBrandGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".38" stop-color="#ffffff"/><stop offset=".39" stop-color="#ffcf4a"/><stop offset=".53" stop-color="#ffcf4a"/><stop offset=".54" stop-color="#ff5da8"/><stop offset=".68" stop-color="#ff5da8"/><stop offset=".69" stop-color="#7cf5e8"/><stop offset="1" stop-color="#7cf5e8"/></linearGradient></defs><g transform="rotate(-8 20 20)"><rect x="4" y="4" width="32" height="32" rx="10" fill="#ffcf4a"/><rect x="3" y="3" width="31" height="31" rx="10" fill="#ffffff" stroke="#252044" stroke-width="2"/><path d="M12 8h10c6 0 8 7 3 10 5 3 2 9-4 9H12z" fill="url(#bwAvatarBrandGrad)" stroke="#252044" stroke-width="1.5" stroke-linejoin="round"/><path d="M15 11h6c3 0 4 4 1 5h-7zm0 8h7c3 0 3 5 0 5h-7z" fill="#6b35d5" stroke="#ffffff" stroke-width=".6"/><path d="M25 9h3v18h-3z" fill="#ffcf4a" stroke="#252044" stroke-width=".8"/></g></svg></span></div><div class="avatar-leg left"></div><div class="avatar-leg right"></div>
@@ -150,7 +150,7 @@
         </button>
       </div></div>
       <div class="control-group"><h3>Accessories</h3><div class="item-card"><div class="item-preview"><div class="mini-hat"></div></div><div class="item-details"><strong>hat</strong><small>Classic black top hat</small></div><button class="btn primary" id="hatToggle">Wear item</button></div><div id="ownedCatalogAccessories"></div></div>
-      <button class="btn outline" id="resetAvatar" style="width:100%">Reset avatar</button>
+      <button class="btn outline" id="clearHatsButton" type="button" style="width:100%">Clear hats</button><small style="display:block;color:var(--muted);margin-top:8px">You can wear up to 2 hats at once.</small>
     </section>
   </div>
 </main>
@@ -305,7 +305,34 @@ async function loadSession(){
   }catch(_){}
 }
 loadSession().then(async()=>{updateProfileForm();if(currentUser){try{const r=await fetch('/api/profile/'+encodeURIComponent(currentUser.username),{credentials:'same-origin'});const d=await r.json();const o=d.profile&&d.profile.outfit||{};applySavedAvatarOutfit(o)}catch(_){}}});
-function applySavedAvatarOutfit(o){o=o&&typeof o==='object'?o:{};const validColor=v=>/^#[0-9a-fA-F]{6}$/.test(v||'');const skin=validColor(o.skinColor)?o.skinColor:'#ffd83d';const hairColor=validColor(o.hairColor)?o.hairColor:'#473026';const head=document.getElementById('avatarHead');const body=document.getElementById('avatarBody');const hair=document.getElementById('avatarHair');const hat=document.getElementById('avatarHat');const trophy=document.getElementById('avatarOgTrophy');head.style.background=skin;document.getElementById('armLeft').style.background=skin;document.getElementById('armRight').style.background=skin;body.classList.toggle('pixel-shirt',o.shirt==='pixel');body.style.background=o.shirt==='pixel'?'#222431':'#5572e9';document.querySelectorAll('[data-shirt]').forEach(b=>b.classList.toggle('selected',b.dataset.shirt===(o.shirt==='pixel'?'pixel':'classic')));document.getElementById('hairColor').value=hairColor;document.getElementById('hairStyle').value=o.hairStyle==='long'?'long':'short';hair.style.background=hairColor;hair.classList.toggle('long-hair',o.hairStyle==='long');hair.style.display='block';if(trophy)trophy.remove();const oldPumpkin=document.getElementById('avatarPumpkinHat');if(oldPumpkin)oldPumpkin.remove();hat.classList.remove('neon-catalog-hat');if(o.hat==='classic'||o.hat==='neon'){hat.style.display='block';if(o.hat==='neon')hat.classList.add('neon-catalog-hat');}else{hat.style.display='none'}if(o.hat==='pumpkin'){const el=document.createElement('div');el.id='avatarPumpkinHat';el.className='avatar-pumpkin-hat';el.innerHTML=catalogAvatarMarkup({type:'hat',look:'pumpkin'});document.getElementById('avatarPreview').appendChild(el)}if(o.hat==='og'){const el=document.createElement('div');el.id='avatarOgTrophy';el.className='avatar-og-trophy';el.innerHTML='<div class="catalog-og-trophy"><div class="catalog-og-cup">og</div><div class="catalog-og-stem"></div><div class="catalog-og-base"></div></div>';document.getElementById('avatarPreview').appendChild(el)}wearingHat=o.hat==='classic'||o.hat==='neon'||o.hat==='og'||o.hat==='pumpkin';const toggle=document.getElementById('hatToggle');toggle.textContent=wearingHat?'Remove item':'Wear item';toggle.classList.toggle('light',wearingHat);toggle.classList.toggle('primary',!wearingHat);const pic=document.getElementById('profileAvatarPicture');if(pic){pic.classList.remove('neon','og','no-hat');if(o.hat==='none'||!o.hat)pic.classList.add('no-hat');else if(o.hat==='neon')pic.classList.add('neon');else if(o.hat==='og')pic.classList.add('og');const ph=pic.querySelector('.profile-avatar-hair');if(ph){ph.style.background=hairColor;ph.classList.toggle('long-hair',o.hairStyle==='long')}pic.querySelector('.profile-avatar-head').style.background=skin}updateProfilePreview(currentUser);}
+function normalizeEquippedHats(outfit){
+ const allowed=['classic','neon-crown','og','pumpkin'];
+ if(Array.isArray(outfit&&outfit.hats)) return [...new Set(outfit.hats.filter(id=>allowed.includes(id)))].slice(0,2);
+ const legacy=outfit&&outfit.hat;
+ return legacy==='classic'?['classic']:legacy==='neon'?['neon-crown']:legacy==='og'?['og']:legacy==='pumpkin'?['pumpkin']:[];
+}
+function hatMarkupForStudio(id){
+ if(id==='og')return '<div class="avatar-og-trophy"><div class="catalog-og-trophy"><div class="catalog-og-cup">og</div><div class="catalog-og-stem"></div><div class="catalog-og-base"></div></div></div>';
+ if(id==='pumpkin')return '<div class="avatar-pumpkin-hat">'+catalogAvatarMarkup({type:'hat',look:'pumpkin'})+'</div>';
+ return '<div class="avatar-hat '+(id==='neon-crown'?'neon-catalog-hat':'')+'"><div class="crown"></div><div class="band"></div><div class="brim"></div></div>';
+}
+function renderStudioHats(hats){
+ const host=document.getElementById('avatarHatStack');if(!host)return;
+ host.innerHTML=(hats||[]).map((id,index)=>'<div class="avatar-hat-layer" data-hat-id="'+id+'" style="--stack-offset:'+(index*22)+'px">'+hatMarkupForStudio(id)+'</div>').join('');
+ const classic=document.getElementById('hatToggle');if(classic){const on=(hats||[]).includes('classic');classic.textContent=on?'Remove item':'Wear item';classic.classList.toggle('light',on);classic.classList.toggle('primary',!on)}
+ document.querySelectorAll('[data-wear-catalog]').forEach(btn=>{const on=(hats||[]).includes(btn.dataset.wearCatalog);btn.dataset.wearing=on?'true':'false';btn.textContent=on?'Remove item':'Wear item';btn.classList.toggle('light',on);btn.classList.toggle('primary',!on);});
+}
+function applySavedAvatarOutfit(o){
+ o=o&&typeof o==='object'?o:{};const validColor=v=>/^#[0-9a-fA-F]{6}$/.test(v||'');const skin=validColor(o.skinColor)?o.skinColor:'#ffd83d';const hairColor=validColor(o.hairColor)?o.hairColor:'#473026';
+ const head=document.getElementById('avatarHead');const body=document.getElementById('avatarBody');const hair=document.getElementById('avatarHair');
+ head.style.background=skin;document.getElementById('armLeft').style.background=skin;document.getElementById('armRight').style.background=skin;
+ body.classList.toggle('pixel-shirt',o.shirt==='pixel');body.style.background=o.shirt==='pixel'?'#222431':'#5572e9';
+ document.querySelectorAll('[data-shirt]').forEach(b=>b.classList.toggle('selected',b.dataset.shirt===(o.shirt==='pixel'?'pixel':'classic')));
+ document.getElementById('hairColor').value=hairColor;document.getElementById('hairStyle').value=o.hairStyle==='long'?'long':'short';hair.style.background=hairColor;hair.classList.toggle('long-hair',o.hairStyle==='long');hair.style.display='block';
+ const hats=normalizeEquippedHats(o);renderStudioHats(hats);window.equippedHatIds=hats;
+ const pic=document.getElementById('profileAvatarPicture');if(pic){pic.classList.remove('neon','og','no-hat','pumpkin');if(!hats.length)pic.classList.add('no-hat');else if(hats[0]==='neon-crown')pic.classList.add('neon');else if(hats[0]==='og')pic.classList.add('og');else if(hats[0]==='pumpkin')pic.classList.add('pumpkin');const ph=pic.querySelector('.profile-avatar-hair');if(ph){ph.style.background=hairColor;ph.classList.toggle('long-hair',o.hairStyle==='long')}pic.querySelector('.profile-avatar-head').style.background=skin;}
+ updateProfilePreview(currentUser);
+}
 
 function coinCounterMarkup(){
   return '<div id="headerCoinCounter" class="header-coin-counter" title="Your BlockWorld coin balance" aria-live="polite">'+
@@ -330,9 +357,14 @@ function updateProfileForm(){
   document.getElementById('changeUsernameForm').querySelectorAll('input,button').forEach(el=>el.disabled=!currentUser);if(currentUser){document.getElementById('newUsername').value=currentUser.username||'';document.getElementById('profileDisplayName').value=currentUser.displayName||currentUser.username||'';document.getElementById('profileBio').value=currentUser.bio||'';updateProfilePreview(currentUser)}else{document.getElementById('profileDisplayName').value='';document.getElementById('profileBio').value='';document.getElementById('bioCount').textContent='0'}
 }
 function updateProfilePreview(user){
-  const username=user.username||'';const displayName=user.displayName||username;const bio=user.bio||'';
-  const profilePic=document.getElementById('profileAvatarPicture');if(profilePic){const profileHair=profilePic.querySelector('.profile-avatar-hair');const studioHair=document.getElementById('avatarHair');const hairColorControl=document.getElementById('hairColor');const hairStyleControl=document.getElementById('hairStyle');if(profileHair){profileHair.style.background=(hairColorControl&&hairColorControl.value)||'#473026';profileHair.classList.toggle('long-hair',!!(hairStyleControl&&hairStyleControl.value==='long'))}profilePic.classList.remove('neon','og','no-hat');const avatarHat=document.getElementById('avatarHat');const ogTrophy=document.getElementById('avatarOgTrophy');if(ogTrophy)profilePic.classList.add('og');else if(avatarHat&&avatarHat.style.display!=='none'){if(avatarHat.classList.contains('neon-catalog-hat'))profilePic.classList.add('neon')}else profilePic.classList.add('no-hat');const avatarHead=document.getElementById('avatarHead');if(avatarHead)profilePic.querySelector('.profile-avatar-head').style.background=avatarHead.style.background||'#ffd83d';}document.getElementById('previewDisplayName').textContent=displayName;document.getElementById('previewUsername').textContent='@'+username;document.getElementById('previewBio').textContent=bio||'This player has not added a bio yet.';document.getElementById('bioCount').textContent=String((document.getElementById('profileBio').value||'').length);
-  const date=user.createdAt?new Date(user.createdAt):null;document.getElementById('previewJoined').textContent=date&&!Number.isNaN(date.getTime())?'Joined '+date.toLocaleDateString(undefined,{month:'long',year:'numeric'}):'';
+ const username=user.username||'';const displayName=user.displayName||username;const bio=user.bio||'';
+ const hats=window.equippedHatIds||[];const profilePic=document.getElementById('profileAvatarPicture');
+ if(profilePic){profilePic.classList.remove('neon','og','no-hat','pumpkin');const first=hats[0];if(!first)profilePic.classList.add('no-hat');else if(first==='neon-crown')profilePic.classList.add('neon');else if(first==='og')profilePic.classList.add('og');else if(first==='pumpkin')profilePic.classList.add('pumpkin');
+  const profileHair=profilePic.querySelector('.profile-avatar-hair');const hairColorControl=document.getElementById('hairColor');const hairStyleControl=document.getElementById('hairStyle');if(profileHair){profileHair.style.background=(hairColorControl&&hairColorControl.value)||'#473026';profileHair.classList.toggle('long-hair',!!(hairStyleControl&&hairStyleControl.value==='long'))}
+  const avatarHead=document.getElementById('avatarHead');if(avatarHead)profilePic.querySelector('.profile-avatar-head').style.background=avatarHead.style.background||'#ffd83d';
+ }
+ document.getElementById('previewDisplayName').textContent=displayName;document.getElementById('previewUsername').textContent='@'+username;document.getElementById('previewBio').textContent=bio||'This player has not added a bio yet.';document.getElementById('bioCount').textContent=String((document.getElementById('profileBio').value||'').length);
+ const date=user.createdAt?new Date(user.createdAt):null;document.getElementById('previewJoined').textContent=date&&!Number.isNaN(date.getTime())?'Joined '+date.toLocaleDateString(undefined,{month:'long',year:'numeric'}):'';
 }
 async function refreshProfilePage(){
   if(!currentUser){updateProfileForm();return}
@@ -452,10 +484,18 @@ document.getElementById('changeUsernameForm').addEventListener('submit',async e=
  try{const data=await authRequest('profile/change-username',{username});currentUser=data.user;signedInAs=data.user.username;updateUserActions();updateProfileForm();await refreshHeaderCoinCounter();await refreshCurrencyPage();toast('Username changed! 10,000 coins were spent.');}
  catch(err){toast(err.message)}finally{button.disabled=false;button.textContent='Change username — 10,000 coins'}
 });
+function publicHatMarkup(id,index){
+ const offset=index*22;
+ let inner='';
+ if(id==='og')inner='<div class="avatar-og-trophy"><div class="catalog-og-trophy"><div class="catalog-og-cup">og</div><div class="catalog-og-stem"></div><div class="catalog-og-base"></div></div></div>';
+ else if(id==='pumpkin')inner='<div class="avatar-pumpkin-hat">'+catalogAvatarMarkup({type:'hat',look:'pumpkin'})+'</div>';
+ else inner='<div class="avatar-hat '+(id==='neon-crown'?'neon-catalog-hat':'')+'"><div class="crown"></div><div class="band"></div><div class="brim"></div></div>';
+ return '<div class="avatar-hat-layer" style="--stack-offset:'+(index*22)+'px">'+inner+'</div>';
+}
 function publicAvatarMarkup(outfit){
- const o=outfit&&typeof outfit==='object'?outfit:{};const hat=o.hat||'none';const shirt=o.shirt==='pixel'?'pixel':'classic';const skin=/^#[0-9a-fA-F]{6}$/.test(o.skinColor||'')?o.skinColor:'#ffd83d';const hairColor=/^#[0-9a-fA-F]{6}$/.test(o.hairColor||'')?o.hairColor:'#473026';const hairStyle=o.hairStyle==='long'?'long-hair':'';
- const hatMarkup=hat==='og'?'<div class="avatar-og-trophy"><div class="catalog-og-trophy"><div class="catalog-og-cup">og</div><div class="catalog-og-stem"></div><div class="catalog-og-base"></div></div></div>':hat==='pumpkin'?'<div class="avatar-pumpkin-hat"><div class="catalog-pumpkin-mask"><svg viewBox="0 0 136 120" width="100%" height="100%" aria-label="Jack-O-Lantern pumpkin mask"><path d="M48 1 Q68 -3 88 1 L87 18 L49 18 Z" fill="#4b7b27" stroke="#252044" stroke-width="3"/><path d="M25 45 L43 15 L61 45 Z" fill="#ffe923"/><path d="M75 45 L93 15 L111 45 Z" fill="#ffe923"/><path d="M54 68 L68 45 L82 68 Z" fill="#ffe923"/><path d="M15 70 Q27 82 43 87 Q57 92 68 91 Q82 92 96 86 Q111 80 121 68 L116 83 Q108 101 91 106 Q77 111 68 111 Q48 109 32 101 Q19 91 15 70 Z" fill="#ffe923"/><path d="M43 82 L43 96 L55 96 L55 86 Z M83 85 L83 97 L96 94 L96 80 Z M63 99 L63 109 L75 109 L75 99 Z" fill="#d9560d"/></svg></div></div>': '<div class="avatar-hat '+(hat==='neon'?'neon-catalog-hat':'')+'" style="display:'+(hat==='classic'||hat==='neon'?'block':'none')+'"><div class="crown"></div><div class="band"></div><div class="brim"></div></div>';
- return '<div class="avatar public-avatar-model"><div class="avatar-hair '+hairStyle+'" style="background:'+hairColor+'"></div>'+hatMarkup+'<div class="avatar-head" style="background:'+skin+'"><div class="avatar-face"><div class="avatar-eyes"><i></i><i></i></div><div class="avatar-mouth"></div></div></div><div class="avatar-arm left" style="background:'+skin+'"></div><div class="avatar-arm right" style="background:'+skin+'"></div><div class="avatar-body '+(shirt==='pixel'?'pixel-shirt':'')+'" style="background:'+(shirt==='pixel'?'#222431':'#5572e9')+'"><span class="avatar-shirt-logo"><svg class="bw-brand-logo" viewBox="0 0 40 40"><rect x="3" y="3" width="31" height="31" rx="10" fill="#fff" stroke="#252044" stroke-width="2"/><path d="M12 8h10c6 0 8 7 3 10 5 3 2 9-4 9H12z" fill="#ff5da8" stroke="#252044" stroke-width="1.5"/><path d="M15 11h6c3 0 4 4 1 5h-7zm0 8h7c3 0 3 5 0 5h-7z" fill="#6b35d5" stroke="#fff" stroke-width=".6"/></svg></span></div><div class="avatar-leg left"></div><div class="avatar-leg right"></div></div>';
+ const o=outfit&&typeof outfit==='object'?outfit:{};const hats=normalizeEquippedHats(o);const shirt=o.shirt==='pixel'?'pixel':'classic';const skin=/^#[0-9a-fA-F]{6}$/.test(o.skinColor||'')?o.skinColor:'#ffd83d';const hairColor=/^#[0-9a-fA-F]{6}$/.test(o.hairColor||'')?o.hairColor:'#473026';const hairStyle=o.hairStyle==='long'?'long-hair':'';
+ const hatMarkup=hats.map(publicHatMarkup).join('');
+ return '<div class="avatar public-avatar-model"><div class="avatar-hair '+hairStyle+'" style="background:'+hairColor+'"></div><div class="avatar-hat-stack">'+hatMarkup+'</div><div class="avatar-head" style="background:'+skin+'"><div class="avatar-face"><div class="avatar-eyes"><i></i><i></i></div><div class="avatar-mouth"></div></div></div><div class="avatar-arm left" style="background:'+skin+'"></div><div class="avatar-arm right" style="background:'+skin+'"></div><div class="avatar-body '+(shirt==='pixel'?'pixel-shirt':'')+'" style="background:'+(shirt==='pixel'?'#222431':'#5572e9')+'"><span class="avatar-shirt-logo"><svg class="bw-brand-logo" viewBox="0 0 40 40"><rect x="3" y="3" width="31" height="31" rx="10" fill="#fff" stroke="#252044" stroke-width="2"/><path d="M12 8h10c6 0 8 7 3 10 5 3 2 9-4 9H12z" fill="#ff5da8" stroke="#252044" stroke-width="1.5"/><path d="M15 11h6c3 0 4 4 1 5h-7zm0 8h7c3 0 3 5 0 5h-7z" fill="#6b35d5" stroke="#fff" stroke-width=".6"/></svg></span></div><div class="avatar-leg left"></div><div class="avatar-leg right"></div></div>';
 }
 function publicWornItems(outfit){
  const o=outfit&&typeof outfit==='object'?outfit:{};
@@ -463,10 +503,13 @@ function publicWornItems(outfit){
  const hairColor=/^#[0-9a-fA-F]{6}$/.test(o.hairColor||'')?o.hairColor:'#473026';
  const hairThumb='<div class="worn-hair-thumb '+(o.hairStyle==='long'?'long':'short')+'" style="--hair-color:'+hairColor+'"><span></span></div>';
  items.push([hairThumb,o.hairStyle==='long'?'Long hair':'Short hair','Hair color '+hairColor]);
- if(o.hat==='classic')items.push(['<div class="mini-hat" aria-label="Classic black top hat"></div>','hat','Classic black top hat','classic']);
- if(o.hat==='neon')items.push([catalogAvatarMarkup({type:'hat',look:'crown'}),'Neon Dream Top Hat','A bright neon top hat accessory for standing out in every world.','neon-crown']);
- if(o.hat==='pumpkin')items.push([catalogAvatarMarkup({type:'hat',look:'pumpkin'}),'Jack-O-Lantern','Happy Halloween 2026! Available until November 1, 2026. Stay tuned for more seasonal hats! :D','pumpkin']);
- if(o.hat==='og')items.push([catalogAvatarMarkup({type:'trophy'}),'og','belongs to the og players of BlockWorld.','og']);
+ const equipped=normalizeEquippedHats(o);
+ equipped.forEach(id=>{
+  if(id==='classic')items.push(['<div class="mini-hat" aria-label="Classic black top hat"></div>','hat','Classic black top hat','classic']);
+  else if(id==='neon-crown')items.push([catalogAvatarMarkup({type:'hat',look:'crown'}),'Neon Dream Top Hat','A bright neon top hat accessory for standing out in every world.','neon-crown']);
+  else if(id==='pumpkin')items.push([catalogAvatarMarkup({type:'hat',look:'pumpkin'}),'Jack-O-Lantern','Happy Halloween 2026! Available until November 1, 2026. Stay tuned for more seasonal hats! :D','pumpkin']);
+  else if(id==='og')items.push([catalogAvatarMarkup({type:'trophy'}),'og','belongs to the og players of BlockWorld.','og']);
+ });
  const shirtThumb=o.shirt==='pixel'
    ?'<span class="shirt-thumb pixel-thumb"><i class="pixel-mark"></i></span>'
    :'<span class=\"shirt-thumb classic-thumb\"><i class=\"shirt-mark\"><svg class=\"bw-brand-logo\" viewBox=\"0 0 40 40\" role=\"img\" aria-label=\"BlockWorld logo\"><defs><linearGradient id=\"bwBrandGrad\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffffff\"/><stop offset=\".38\" stop-color=\"#ffffff\"/><stop offset=\".39\" stop-color=\"#ffcf4a\"/><stop offset=\".53\" stop-color=\"#ffcf4a\"/><stop offset=\".54\" stop-color=\"#ff5da8\"/><stop offset=\".68\" stop-color=\"#ff5da8\"/><stop offset=\".69\" stop-color=\"#7cf5e8\"/><stop offset=\"1\" stop-color=\"#7cf5e8\"/></linearGradient></defs><g transform=\"rotate(-8 20 20)\"><rect x=\"4\" y=\"4\" width=\"32\" height=\"32\" rx=\"10\" fill=\"#ffcf4a\"/><rect x=\"3\" y=\"3\" width=\"31\" height=\"31\" rx=\"10\" fill=\"#ffffff\" stroke=\"#252044\" stroke-width=\"2\"/><path d=\"M12 8h10c6 0 8 7 3 10 5 3 2 9-4 9H12z\" fill=\"url(#bwBrandGrad)\" stroke=\"#252044\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M15 11h6c3 0 4 4 1 5h-7zm0 8h7c3 0 3 5 0 5h-7z\" fill=\"#6b35d5\" stroke=\"#ffffff\" stroke-width=\".6\"/><path d=\"M25 9h3v18h-3z\" fill=\"#ffcf4a\" stroke=\"#252044\" stroke-width=\".8\"/></g></svg></i></span>';
@@ -488,7 +531,7 @@ function openProfileHatOffsale(item){selectedCatalogItem=null;document.getElemen
 const catalogItems = [
  {id:'neon-crown',name:'Neon Dream Top Hat',description:'A bright neon top hat accessory for standing out in every world.',price:349,originalPrice:500,type:'hat',look:'crown',onSale:true},
  {id:'og',name:'og',description:'belongs to the og players of BlockWorld.',price:650,type:'trophy',look:'trophy'},
- {id:'pumpkin',name:'Jack-O-Lantern',description:'Happy Halloween 2026! Available until November 1, 2026. Stay tuned for more seasonal hats! :D',price:100,type:'hat',look:'pumpkin',onSale:true}
+ {id:'pumpkin',name:'Jack-O-Lantern',description:'Happy Halloween 2026! Available until November 1, 2026. Stay tuned for more seasonal hats! :D',price:100,type:'hat',look:'pumpkin',onSale:false}
 ];
 let catalogOwned = new Set();
 let selectedCatalogItem = null;
@@ -512,24 +555,21 @@ async function fetchCatalogOwnership(){
 async function loadCatalog(){ await fetchCatalogOwnership(); renderCatalog(); }
 async function loadCatalogInventoryForStudio(){
  await fetchCatalogOwnership();
- const container=document.getElementById('ownedCatalogAccessories'); if(!container)return;
+ const container=document.getElementById('ownedCatalogAccessories');if(!container)return;
  const ownedCatalogItems=catalogItems.filter(item=>catalogOwned.has(item.id));
  container.innerHTML=ownedCatalogItems.map(item=>'<div class="item-card owned-catalog-item" style="margin-top:10px"><div class="item-preview">'+catalogAvatarMarkup(item)+'</div><div class="item-details"><strong>'+escapeText(item.name)+'</strong><small>Owned catalog item</small></div><button class="btn primary" type="button" data-wear-catalog="'+item.id+'">Wear item</button></div>').join('');
  container.querySelectorAll('[data-wear-catalog]').forEach(button=>button.addEventListener('click',()=>toggleCatalogWear(button.dataset.wearCatalog,button)));
+ renderStudioHats(window.equippedHatIds||[]);
 }
-function toggleCatalogWear(itemId,button){
- const avatarHat=document.getElementById('avatarHat');
- const preview=document.getElementById('avatarPreview');
- const pumpkin=document.getElementById('avatarPumpkinHat');
- const isWearing=button.dataset.wearing==='true';
- if(isWearing){const trophy=document.getElementById('avatarOgTrophy');if(trophy)trophy.remove();if(pumpkin)pumpkin.remove();avatarHat.style.display='none';avatarHat.classList.remove('neon-catalog-hat');button.dataset.wearing='false';button.textContent='Wear item';button.classList.add('primary');button.classList.remove('light');if(currentUser){updateProfilePreview(currentUser);saveAvatarOutfit()}return}
- document.getElementById('avatarHair').style.display='block';
- const oldTrophy=document.getElementById('avatarOgTrophy');if(oldTrophy)oldTrophy.remove();if(pumpkin)pumpkin.remove();avatarHat.classList.remove('neon-catalog-hat');avatarHat.style.display='none';
- if(itemId==='og'){const el=document.createElement('div');el.id='avatarOgTrophy';el.className='avatar-og-trophy';el.innerHTML='<div class="catalog-og-trophy"><div class="catalog-og-cup">og</div><div class="catalog-og-stem"></div><div class="catalog-og-base"></div></div>';preview.appendChild(el);}
- else if(itemId==='pumpkin'){const el=document.createElement('div');el.id='avatarPumpkinHat';el.className='avatar-pumpkin-hat';el.innerHTML=catalogAvatarMarkup({type:'hat',look:'pumpkin'});preview.appendChild(el);}
- else {avatarHat.style.display='block';avatarHat.classList.add('neon-catalog-hat');}
- button.dataset.wearing='true';button.textContent='Remove item';button.classList.remove('primary');button.classList.add('light');if(currentUser){updateProfilePreview(currentUser);saveAvatarOutfit()}
+function toggleHat(hatId){
+ const hats=[...(window.equippedHatIds||[])];const index=hats.indexOf(hatId);
+ if(index>=0)hats.splice(index,1);
+ else {if(hats.length>=2){toast('You can wear up to 2 hats. Remove a hat first.');return}hats.push(hatId)}
+ window.equippedHatIds=hats;renderStudioHats(hats);
+ if(currentUser){updateProfilePreview(currentUser);saveAvatarOutfit()}
 }
+function toggleCatalogWear(itemId){toggleHat(itemId)}
+
 function openCatalogItem(id){
  const item=catalogItems.find(x=>x.id===id);if(!item)return;selectedCatalogItem=item;
  document.getElementById('catalogModalName').textContent=item.name;document.getElementById('catalogModalDescription').textContent=item.description;
@@ -553,13 +593,18 @@ document.getElementById('catalogBuyButton').addEventListener('click',async()=>{
 
 function escapeText(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 let outfitSaveTimer=null;
-function saveAvatarOutfit(){if(!currentUser)return;clearTimeout(outfitSaveTimer);outfitSaveTimer=setTimeout(async()=>{const head=document.getElementById('avatarHead');const body=document.getElementById('avatarBody');const hatEl=document.getElementById('avatarHat');const trophy=document.getElementById('avatarOgTrophy');const pumpkin=document.getElementById('avatarPumpkinHat');const hat=trophy?'og':(pumpkin?'pumpkin':(hatEl.style.display!=='none'?(hatEl.classList.contains('neon-catalog-hat')?'neon':'classic'):'none'));const hair=document.getElementById('avatarHair');const hairColorInput=document.getElementById('hairColor');const hairStyleInput=document.getElementById('hairStyle');const outfit={skinColor:head.style.background||'#ffd83d',shirt:body.classList.contains('pixel-shirt')?'pixel':'classic',hat,hairColor:(hairColorInput&&hairColorInput.value)||'#473026',hairStyle:(hairStyleInput&&hairStyleInput.value)||'short'};try{await fetch('/api/avatar/outfit',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(outfit),keepalive:true})}catch(_){}} ,100)}
+function saveAvatarOutfit(){if(!currentUser)return;clearTimeout(outfitSaveTimer);outfitSaveTimer=setTimeout(async()=>{
+ const head=document.getElementById('avatarHead');const body=document.getElementById('avatarBody');const hair=document.getElementById('avatarHair');const hairColorInput=document.getElementById('hairColor');const hairStyleInput=document.getElementById('hairStyle');const hats=(window.equippedHatIds||[]).slice(0,2);
+ const legacyHat=!hats.length?'none':hats[0]==='neon-crown'?'neon':hats[0];
+ const outfit={skinColor:head.style.background||'#ffd83d',shirt:body.classList.contains('pixel-shirt')?'pixel':'classic',hat:legacyHat,hats,hairColor:(hairColorInput&&hairColorInput.value)||'#473026',hairStyle:(hairStyleInput&&hairStyleInput.value)||'short'};
+ try{await fetch('/api/avatar/outfit',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(outfit),keepalive:true})}catch(_){}
+},100)}
 
 const hairEl=document.getElementById('avatarHair');const hairColorControl=document.getElementById('hairColor');const hairStyleControl=document.getElementById('hairStyle');function applyHairSettings(){if(!hairEl)return;hairEl.style.background=hairColorControl.value;hairEl.classList.toggle('long-hair',hairStyleControl.value==='long');const profileHair=document.querySelector('#profileAvatarPicture .profile-avatar-hair');if(profileHair){profileHair.style.background=hairColorControl.value;profileHair.classList.toggle('long-hair',hairStyleControl.value==='long')}if(currentUser){updateProfilePreview(currentUser);saveAvatarOutfit()}}hairColorControl.addEventListener('input',applyHairSettings);hairStyleControl.addEventListener('change',applyHairSettings);
 document.querySelectorAll('[data-shirt]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-shirt]').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');const body=document.getElementById('avatarBody');body.classList.toggle('pixel-shirt',b.dataset.shirt==='pixel');body.style.background=b.dataset.shirt==='pixel'?'#222431':'#5572e9';if(currentUser){updateProfilePreview(currentUser);saveAvatarOutfit()}}));
-let wearingHat=false;
-document.getElementById('hatToggle').addEventListener('click',()=>{wearingHat=!wearingHat;document.getElementById('avatarHat').style.display=wearingHat?'block':'none';document.getElementById('avatarHair').style.display='block';document.getElementById('hatToggle').textContent=wearingHat?'Remove item':'Wear item';document.getElementById('hatToggle').classList.toggle('light',wearingHat);document.getElementById('hatToggle').classList.toggle('primary',!wearingHat);if(currentUser){updateProfilePreview(currentUser);saveAvatarOutfit()}});
-document.getElementById('resetAvatar').addEventListener('click',()=>{document.getElementById('avatarHead').style.background='#ffd83d';document.getElementById('hairColor').value='#473026';document.getElementById('hairStyle').value='short';document.getElementById('avatarHair').style.background='#473026';document.getElementById('avatarHair').classList.remove('long-hair');document.getElementById('armLeft').style.background='#ffd83d';document.getElementById('armRight').style.background='#ffd83d';document.querySelector('[data-shirt="classic"]').click();wearingHat=false;document.getElementById('avatarHat').style.display='none';document.getElementById('avatarHair').style.display='block';document.getElementById('hatToggle').textContent='Wear item';document.getElementById('hatToggle').classList.remove('light');document.getElementById('hatToggle').classList.add('primary');saveAvatarOutfit();toast('Avatar reset.')});
+window.equippedHatIds=window.equippedHatIds||[];
+document.getElementById('hatToggle').addEventListener('click',()=>toggleHat('classic'));
+document.getElementById('clearHatsButton').addEventListener('click',()=>{window.equippedHatIds=[];renderStudioHats([]);if(currentUser){updateProfilePreview(currentUser);saveAvatarOutfit()}toast('All hats unequipped.')});
 </script>
 
 <style>
@@ -654,4 +699,14 @@ document.getElementById('resetAvatar').addEventListener('click',()=>{document.ge
 .public-worn-icon.artwork .shirt-thumb{width:54px!important;height:54px!important;flex:0 0 54px!important;}
 .public-worn-icon.artwork .shirt-thumb .bw-brand-logo{width:100%!important;height:100%!important;display:block!important;}
 
+</style>
+
+<style>
+/* Two-hat stack: first equipped hat sits lowest; second equipped hat sits above it. */
+.avatar-hat-stack{position:absolute;inset:0;z-index:10;pointer-events:none;overflow:visible}
+.avatar-hat-layer{position:absolute;inset:0;overflow:visible;pointer-events:none;top:calc(0px - var(--stack-offset,0px));z-index:11}
+.avatar-hat-layer .avatar-hat{display:block!important}
+.avatar-hat-layer .avatar-pumpkin-hat{display:block!important}
+.avatar-hat-layer .avatar-og-trophy{display:block!important}
+.public-avatar-model .avatar-hat-stack{z-index:12}
 </style>
