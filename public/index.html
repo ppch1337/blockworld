@@ -318,7 +318,7 @@ function hatMarkupForStudio(id){
 }
 function renderStudioHats(hats){
  const host=document.getElementById('avatarHatStack');if(!host)return;
- host.innerHTML=(hats||[]).map((id,index)=>'<div class="avatar-hat-layer" data-hat-id="'+id+'" style="--stack-offset:'+(index*22)+'px">'+hatMarkupForStudio(id)+'</div>').join('');
+ host.innerHTML=(hats||[]).map((id,index)=>'<div class="avatar-hat-layer" data-hat-id="'+id+'" style="--stack-offset:'+(index*12)+'px">'+hatMarkupForStudio(id)+'</div>').join('');
  const classic=document.getElementById('hatToggle');if(classic){const on=(hats||[]).includes('classic');classic.textContent=on?'Remove item':'Wear item';classic.classList.toggle('light',on);classic.classList.toggle('primary',!on)}
  document.querySelectorAll('[data-wear-catalog]').forEach(btn=>{const on=(hats||[]).includes(btn.dataset.wearCatalog);btn.dataset.wearing=on?'true':'false';btn.textContent=on?'Remove item':'Wear item';btn.classList.toggle('light',on);btn.classList.toggle('primary',!on);});
 }
@@ -330,7 +330,7 @@ function applySavedAvatarOutfit(o){
  document.querySelectorAll('[data-shirt]').forEach(b=>b.classList.toggle('selected',b.dataset.shirt===(o.shirt==='pixel'?'pixel':'classic')));
  document.getElementById('hairColor').value=hairColor;document.getElementById('hairStyle').value=o.hairStyle==='long'?'long':'short';hair.style.background=hairColor;hair.classList.toggle('long-hair',o.hairStyle==='long');hair.style.display='block';
  const hats=normalizeEquippedHats(o);renderStudioHats(hats);window.equippedHatIds=hats;
- const pic=document.getElementById('profileAvatarPicture');if(pic){pic.classList.remove('neon','og','no-hat','pumpkin');if(!hats.length)pic.classList.add('no-hat');else if(hats[0]==='neon-crown')pic.classList.add('neon');else if(hats[0]==='og')pic.classList.add('og');else if(hats[0]==='pumpkin')pic.classList.add('pumpkin');const ph=pic.querySelector('.profile-avatar-hair');if(ph){ph.style.background=hairColor;ph.classList.toggle('long-hair',o.hairStyle==='long')}pic.querySelector('.profile-avatar-head').style.background=skin;}
+ const pic=document.getElementById('profileAvatarPicture');if(pic){pic.classList.remove('neon','og','no-hat','pumpkin');if(!hats.length)pic.classList.add('no-hat');const mini=pic.querySelector('.profile-avatar-hat');if(mini)mini.innerHTML=profileHatStackMarkup(hats);const ph=pic.querySelector('.profile-avatar-hair');if(ph){ph.style.background=hairColor;ph.classList.toggle('long-hair',o.hairStyle==='long')}pic.querySelector('.profile-avatar-head').style.background=skin;}
  updateProfilePreview(currentUser);
 }
 
@@ -356,10 +356,21 @@ function updateProfileForm(){
   signedOut.style.display=currentUser?'none':'block';form.querySelectorAll('input,textarea,button').forEach(el=>el.disabled=!currentUser);preview.style.display=currentUser?'block':'none';
   document.getElementById('changeUsernameForm').querySelectorAll('input,button').forEach(el=>el.disabled=!currentUser);if(currentUser){document.getElementById('newUsername').value=currentUser.username||'';document.getElementById('profileDisplayName').value=currentUser.displayName||currentUser.username||'';document.getElementById('profileBio').value=currentUser.bio||'';updateProfilePreview(currentUser)}else{document.getElementById('profileDisplayName').value='';document.getElementById('profileBio').value='';document.getElementById('bioCount').textContent='0'}
 }
+function profileHatStackMarkup(hats){
+ const list=(hats||[]).slice(0,2);
+ if(!list.length)return '';
+ return list.map((id,index)=>{
+  const top=(index===0?17:1);
+  if(id==='pumpkin')return '<span class="profile-mini-hat pumpkin" style="top:'+top+'px"><svg viewBox="0 0 136 120" aria-label="Jack-O-Lantern"><path d="M48 1 Q68 -3 88 1 L87 18 L49 18 Z" fill="#4b7b27" stroke="#252044" stroke-width="3"/><ellipse cx="68" cy="65" rx="57" ry="51" fill="#ff8b1e" stroke="#6b2a12" stroke-width="5"/><path d="M25 45 L43 15 L61 45 Z M75 45 L93 15 L111 45 Z" fill="#ffe923"/><path d="M15 70 Q27 82 43 87 Q57 92 68 91 Q82 92 96 86 Q111 80 121 68 L116 83 Q108 101 91 106 Q77 111 68 111 Q48 109 32 101 Q19 91 15 70 Z" fill="#ffe923"/><path d="M43 82 L43 96 L55 96 L55 86 Z M83 85 L83 97 L96 94 L96 80 Z M63 99 L63 109 L75 109 L75 99 Z" fill="#d9560d"/></svg></span>';
+  if(id==='og')return '<span class="profile-mini-hat og" style="top:'+top+'px">og</span>';
+  const neon=id==='neon-crown';
+  return '<span class="profile-mini-hat top-hat '+(neon?'neon':'classic')+'" style="top:'+top+'px"><i></i><b></b></span>';
+ }).join('');
+}
 function updateProfilePreview(user){
  const username=user.username||'';const displayName=user.displayName||username;const bio=user.bio||'';
  const hats=window.equippedHatIds||[];const profilePic=document.getElementById('profileAvatarPicture');
- if(profilePic){profilePic.classList.remove('neon','og','no-hat','pumpkin');const first=hats[0];if(!first)profilePic.classList.add('no-hat');else if(first==='neon-crown')profilePic.classList.add('neon');else if(first==='og')profilePic.classList.add('og');else if(first==='pumpkin')profilePic.classList.add('pumpkin');
+ if(profilePic){profilePic.classList.remove('neon','og','no-hat','pumpkin');if(!hats.length)profilePic.classList.add('no-hat');const mini=profilePic.querySelector('.profile-avatar-hat');if(mini)mini.innerHTML=profileHatStackMarkup(hats);
   const profileHair=profilePic.querySelector('.profile-avatar-hair');const hairColorControl=document.getElementById('hairColor');const hairStyleControl=document.getElementById('hairStyle');if(profileHair){profileHair.style.background=(hairColorControl&&hairColorControl.value)||'#473026';profileHair.classList.toggle('long-hair',!!(hairStyleControl&&hairStyleControl.value==='long'))}
   const avatarHead=document.getElementById('avatarHead');if(avatarHead)profilePic.querySelector('.profile-avatar-head').style.background=avatarHead.style.background||'#ffd83d';
  }
@@ -485,12 +496,12 @@ document.getElementById('changeUsernameForm').addEventListener('submit',async e=
  catch(err){toast(err.message)}finally{button.disabled=false;button.textContent='Change username — 10,000 coins'}
 });
 function publicHatMarkup(id,index){
- const offset=index*22;
+ const offset=index*12;
  let inner='';
  if(id==='og')inner='<div class="avatar-og-trophy"><div class="catalog-og-trophy"><div class="catalog-og-cup">og</div><div class="catalog-og-stem"></div><div class="catalog-og-base"></div></div></div>';
  else if(id==='pumpkin')inner='<div class="avatar-pumpkin-hat">'+catalogAvatarMarkup({type:'hat',look:'pumpkin'})+'</div>';
  else inner='<div class="avatar-hat '+(id==='neon-crown'?'neon-catalog-hat':'')+'"><div class="crown"></div><div class="band"></div><div class="brim"></div></div>';
- return '<div class="avatar-hat-layer" style="--stack-offset:'+(index*22)+'px">'+inner+'</div>';
+ return '<div class="avatar-hat-layer" style="--stack-offset:'+(index*12)+'px">'+inner+'</div>';
 }
 function publicAvatarMarkup(outfit){
  const o=outfit&&typeof outfit==='object'?outfit:{};const hats=normalizeEquippedHats(o);const shirt=o.shirt==='pixel'?'pixel':'classic';const skin=/^#[0-9a-fA-F]{6}$/.test(o.skinColor||'')?o.skinColor:'#ffd83d';const hairColor=/^#[0-9a-fA-F]{6}$/.test(o.hairColor||'')?o.hairColor:'#473026';const hairStyle=o.hairStyle==='long'?'long-hair':'';
@@ -518,7 +529,7 @@ function publicWornItems(outfit){
 }
 document.getElementById('findProfileForm').addEventListener('submit',async e=>{
  e.preventDefault();const username=document.getElementById('findUsername').value.trim();const result=document.getElementById('publicProfileResult');result.innerHTML='<div class="notice">Searching…</div>';
- try{const response=await fetch('/api/profile/'+encodeURIComponent(username));const data=await response.json();if(!response.ok)throw new Error(data.error||'Could not find that player.');const p=data.profile;const date=p.createdAt?new Date(p.createdAt):null;const joined=date&&!Number.isNaN(date.getTime())?'Joined '+date.toLocaleDateString(undefined,{month:'long',year:'numeric'}):'';const outfit=p.outfit||{};result.innerHTML='<div style="padding:18px;border:1px solid var(--line);border-radius:14px;background:#fafbff"><div style="display:flex;align-items:center;gap:13px"><div class="profile-avatar" aria-label="Player avatar profile picture"><div class="profile-avatar-hair"></div><div class="profile-avatar-hat"></div><div class="profile-avatar-head"><div class="profile-avatar-eyes"><i></i><i></i></div><div class="profile-avatar-mouth"></div></div></div><div><div style="font-weight:900;font-size:18px">'+escapeText(p.displayName||p.username)+'</div><div style="color:var(--muted);font-size:13px;margin-top:3px">@'+escapeText(p.username)+'</div></div></div><p style="font-size:14px;line-height:1.6;white-space:pre-wrap;margin:15px 0 0;color:#454b60">'+escapeText(p.bio||'This player has not added a bio yet.')+'</p><div class="notice">'+escapeText(joined)+'</div><button class="btn primary" type="button" id="viewFullAvatarBtn" style="margin-top:14px">View full avatar &amp; worn items</button><div id="fullPublicAvatar" style="display:none"><div class="public-avatar-layout"><div><h3 style="margin:0 0 10px">Full avatar</h3><div class="public-avatar-stage">'+publicAvatarMarkup(outfit)+'</div></div><div><h3 style="margin:0 0 10px">Currently wearing</h3><div class="public-worn-list">'+publicWornItems(outfit)+'</div></div></div></div></div>';const publicProfilePic=result.querySelector('.profile-avatar');if(publicProfilePic){publicProfilePic.classList.remove('neon','og','no-hat');if(outfit.hat==='neon')publicProfilePic.classList.add('neon');else if(outfit.hat==='og')publicProfilePic.classList.add('og');else if(outfit.hat==='pumpkin'){publicProfilePic.classList.add('pumpkin');const mini=publicProfilePic.querySelector('.profile-avatar-hat');if(mini)mini.innerHTML='<svg viewBox="0 0 136 120" aria-label="Jack-O-Lantern"><ellipse cx="68" cy="64" rx="57" ry="51" fill="#ff8b1e" stroke="#6b2a12" stroke-width="5"/><rect x="52" y="3" width="32" height="16" fill="#4b7b27" stroke="#252044" stroke-width="4"/><path d="M28 52 L43 25 L58 52 Z M78 52 L93 25 L108 52 Z M54 70 L68 49 L82 70 Z" fill="#ffe923"/><path d="M20 73 Q68 111 116 73 L106 91 L92 98 L81 94 L81 104 L58 104 L58 94 L45 98 L30 90 Z" fill="#ffe923"/><path d="M43 84v12h10V86 M83 86v10h10V82 M63 98v8h10v-8" fill="#d9560d"/></svg>';}else if(outfit.hat!=='classic')publicProfilePic.classList.add('no-hat');const publicHead=publicProfilePic.querySelector('.profile-avatar-head');if(publicHead&&/^#[0-9a-fA-F]{6}$/.test(outfit.skinColor||''))publicHead.style.background=outfit.skinColor;}const publicProfileHair=result.querySelector('.profile-avatar-hair');if(publicProfileHair){publicProfileHair.style.background=/^#[0-9a-fA-F]{6}$/.test(outfit.hairColor||'')?outfit.hairColor:'#473026';publicProfileHair.classList.toggle('long-hair',outfit.hairStyle==='long')}document.getElementById('viewFullAvatarBtn').addEventListener('click',()=>{const panel=document.getElementById('fullPublicAvatar');const opening=panel.style.display==='none';panel.style.display=opening?'block':'none';document.getElementById('viewFullAvatarBtn').textContent=opening?'Hide full avatar':'View full avatar & worn items'});
+ try{const response=await fetch('/api/profile/'+encodeURIComponent(username));const data=await response.json();if(!response.ok)throw new Error(data.error||'Could not find that player.');const p=data.profile;const date=p.createdAt?new Date(p.createdAt):null;const joined=date&&!Number.isNaN(date.getTime())?'Joined '+date.toLocaleDateString(undefined,{month:'long',year:'numeric'}):'';const outfit=p.outfit||{};result.innerHTML='<div style="padding:18px;border:1px solid var(--line);border-radius:14px;background:#fafbff"><div style="display:flex;align-items:center;gap:13px"><div class="profile-avatar" aria-label="Player avatar profile picture"><div class="profile-avatar-hair"></div><div class="profile-avatar-hat"></div><div class="profile-avatar-head"><div class="profile-avatar-eyes"><i></i><i></i></div><div class="profile-avatar-mouth"></div></div></div><div><div style="font-weight:900;font-size:18px">'+escapeText(p.displayName||p.username)+'</div><div style="color:var(--muted);font-size:13px;margin-top:3px">@'+escapeText(p.username)+'</div></div></div><p style="font-size:14px;line-height:1.6;white-space:pre-wrap;margin:15px 0 0;color:#454b60">'+escapeText(p.bio||'This player has not added a bio yet.')+'</p><div class="notice">'+escapeText(joined)+'</div><button class="btn primary" type="button" id="viewFullAvatarBtn" style="margin-top:14px">View full avatar &amp; worn items</button><div id="fullPublicAvatar" style="display:none"><div class="public-avatar-layout"><div><h3 style="margin:0 0 10px">Full avatar</h3><div class="public-avatar-stage">'+publicAvatarMarkup(outfit)+'</div></div><div><h3 style="margin:0 0 10px">Currently wearing</h3><div class="public-worn-list">'+publicWornItems(outfit)+'</div></div></div></div></div>';const publicProfilePic=result.querySelector('.profile-avatar');if(publicProfilePic){const publicHats=normalizeEquippedHats(outfit);publicProfilePic.classList.remove('neon','og','no-hat','pumpkin');if(!publicHats.length)publicProfilePic.classList.add('no-hat');const mini=publicProfilePic.querySelector('.profile-avatar-hat');if(mini)mini.innerHTML=profileHatStackMarkup(publicHats);const publicHead=publicProfilePic.querySelector('.profile-avatar-head');if(publicHead&&/^#[0-9a-fA-F]{6}$/.test(outfit.skinColor||''))publicHead.style.background=outfit.skinColor;}const publicProfileHair=result.querySelector('.profile-avatar-hair');if(publicProfileHair){publicProfileHair.style.background=/^#[0-9a-fA-F]{6}$/.test(outfit.hairColor||'')?outfit.hairColor:'#473026';publicProfileHair.classList.toggle('long-hair',outfit.hairStyle==='long')}document.getElementById('viewFullAvatarBtn').addEventListener('click',()=>{const panel=document.getElementById('fullPublicAvatar');const opening=panel.style.display==='none';panel.style.display=opening?'block':'none';document.getElementById('viewFullAvatarBtn').textContent=opening?'Hide full avatar':'View full avatar & worn items'});
  }catch(err){result.innerHTML='<div class="notice">'+escapeText(err.message)+'</div>'}
 });
 
@@ -704,9 +715,26 @@ document.getElementById('clearHatsButton').addEventListener('click',()=>{window.
 <style>
 /* Two-hat stack: first equipped hat sits lowest; second equipped hat sits above it. */
 .avatar-hat-stack{position:absolute;inset:0;z-index:10;pointer-events:none;overflow:visible}
-.avatar-hat-layer{position:absolute;inset:0;overflow:visible;pointer-events:none;top:calc(0px - var(--stack-offset,0px));z-index:11}
+.avatar-hat-layer{position:absolute;inset:0;overflow:visible;pointer-events:none;top:calc(12px - var(--stack-offset,0px));z-index:11}
 .avatar-hat-layer .avatar-hat{display:block!important}
 .avatar-hat-layer .avatar-pumpkin-hat{display:block!important}
 .avatar-hat-layer .avatar-og-trophy{display:block!important}
 .public-avatar-model .avatar-hat-stack{z-index:12}
+</style>
+
+<style>
+/* Profile picture: show both equipped hats in their saved order. */
+.profile-avatar .profile-avatar-hat{z-index:9;left:0;top:0;width:58px;height:58px;pointer-events:none;overflow:visible}
+.profile-avatar .profile-avatar-hat:before,.profile-avatar .profile-avatar-hat:after{display:none!important}
+.profile-avatar .profile-mini-hat{position:absolute;left:50%;transform:translateX(-50%);display:block;z-index:10;box-sizing:border-box}
+.profile-avatar .profile-mini-hat.pumpkin{width:40px;height:35px;top:18px!important;filter:drop-shadow(0 1px 1px #25204466)}
+.profile-avatar .profile-mini-hat.pumpkin svg{display:block;width:100%;height:100%}
+.profile-avatar .profile-mini-hat.top-hat{width:34px;height:25px;top:0!important}
+.profile-avatar .profile-mini-hat.top-hat i{position:absolute;left:10px;top:0;width:14px;height:20px;background:#080808;border:2px solid #252044;border-radius:3px 3px 0 0;box-sizing:border-box}
+.profile-avatar .profile-mini-hat.top-hat b{position:absolute;left:3px;bottom:2px;width:28px;height:7px;background:#080808;border:2px solid #252044;border-radius:50%;box-sizing:border-box}
+.profile-avatar .profile-mini-hat.top-hat.neon i{background:linear-gradient(135deg,#7cf5e8,#ff5da8,#6b35d5)}
+.profile-avatar .profile-mini-hat.top-hat.neon b{background:linear-gradient(90deg,#7cf5e8,#ff5da8,#6b35d5)}
+.profile-avatar .profile-mini-hat.og{top:2px!important;min-width:27px;height:21px;padding:2px 4px;border:2px solid #8b5c12;border-radius:5px;background:linear-gradient(#ffdf65,#bd7914);color:#543000;font-size:9px;font-weight:1000;text-align:center;line-height:13px}
+.profile-avatar.pumpkin .profile-avatar-hair,.profile-avatar.pumpkin .profile-avatar-head{display:block!important}
+.avatar-hat-layer{top:calc(12px - var(--stack-offset,0px))!important}
 </style>
