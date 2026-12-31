@@ -654,16 +654,22 @@ document.getElementById('clearHatsButton').addEventListener('click',()=>{window.
 }
 .profile-avatar>*{display:none!important}
 </style>
-<style id="blockworld-head-accessory-alignment-v2">
-/* Align wearable hats and the OG trophy to the avatar head in both Avatar Studio and public full-avatar views.
-   The first equipped accessory rests on the head; the second is stacked 12px above it. */
+<style id="blockworld-head-accessory-alignment-v3">
+/* Keep top hats visible in Avatar Studio and public full-avatar views.
+   The base .avatar-hat rule hides standalone/catalog hats; wearable layers must explicitly show them.
+   Preserve the existing head alignment and stacking order. */
 .avatar-hat-stack .avatar-hat-layer {
+  position: absolute !important;
   top: calc(0px - var(--stack-offset, 0px)) !important;
 }
 .avatar-hat-stack .avatar-hat-layer .avatar-hat {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
   top: -61px !important;
 }
 .avatar-hat-stack .avatar-hat-layer .avatar-og-trophy {
+  display: block !important;
   top: -61px !important;
   left: 25px !important;
 }
